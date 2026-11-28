@@ -365,7 +365,7 @@ button{transition:filter .15s ease}
 <script>
 const SUPABASE_URL='https://yvvyjvbagkvragrogmgu.supabase.co';
 const SUPABASE_KEY='sb_publishable_Tqssdb9Js9A3vYZV3xyV2A_V-1OF_vu';
-const FLUIDS=['OMB DESPACHO','BASE','BASE CONCENTRADO','BASE CON TRON','DIESEL','DIESEL CONTAMINADO','SALMUERA','AGUA','OBM EQUIPOS','LIVIANO','FONDO PILETA','KILL MUD','TRON'];
+const FLUIDS=['OMB DESPACHO','BASE','BASE CONCENTRADO','BASE CON TRON','DIESEL','DIESEL CONTAMINADO','SALMUERA','AGUA','OBM EQUIPOS','FONDO PILETA','KILL MUD','TRON'];
 const initialObs={10:'Transferencia',35:'NO USAR',42:'(fondo)'};
 let tanks=Array.from({length:42},(_,i)=>({id:i+1,nombre:`HASA ${i+1}`,volumen:0,tipo_fluido:'FONDO PILETA',densidad:null,lgs:null,observaciones:initialObs[i+1]||''}));
 let supabaseClient=null,connected=false,saveTimer=null,isLoading=false,remoteLoadInProgress=false,hasUnsavedEdits=false;
@@ -458,8 +458,13 @@ async function exportReportExcel(){
    ws.getCell('A'+row).value=fluid;
    ws.getCell('B'+row).value=fluidSums[fluid]||0;
   });
-  ws.getCell('A47').value='TOTAL GENERAL';
-  ws.getCell('B47').value=grandTotal;
+  // Se eliminan los antiguos subtotales OBM pesado/liviano y auxiliares.
+  for(let row=34;row<=46;row++){
+   ws.getCell('C'+row).value=null;
+   ws.getCell('D'+row).value=null;
+  }
+  ws.getCell('A46').value='TOTAL GENERAL';
+  ws.getCell('B46').value=grandTotal;
 
   // Comentarios operativos deliberadamente en blanco.
   ws.getCell('E47').value=null;
