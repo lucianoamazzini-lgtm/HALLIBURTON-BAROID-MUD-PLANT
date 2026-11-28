@@ -419,20 +419,16 @@ async function exportReportExcel(){
  btn.disabled=true;btn.textContent='Completando Excel...';
  try{
   if(!window.ExcelJS)throw new Error('No se pudo cargar ExcelJS. Revisá la conexión a internet.');
-  const response=await fetch('./LMP-YPF-LOMA%20CAMPANA-REPORTE%2020%20HS%20act%20(version%202)%201.xlsx?'+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw new Error('No se encontró la planilla original en el repositorio.');
+  const response=await fetch('./LMP-YPF-LOMA-CAMPANA-REPORTE-20HS-12-FLUIDOS.xlsx?'+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('No se encontró la nueva planilla de 20 hs en el repositorio.');
   const wb=new ExcelJS.Workbook();
   await wb.xlsx.load(await response.arrayBuffer());
-  const ws=wb.getWorksheet('Reporte 27-11 ')||wb.worksheets.find(s=>s.name.startsWith('Reporte'))||wb.worksheets[0];
+  const ws=wb.getWorksheet('Hoja1')||wb.worksheets[0];
   if(!ws)throw new Error('La planilla no contiene una hoja de reporte.');
   const turn=getTurnData();
   ws.getCell('B7').value=new Date();
   ws.getCell('D6').value=turn.company||'';
   ws.getCell('D7').value=turn.supervisor||'';
-
-  // Se agregan 8 renglones al resumen para incluir los 13 fluidos de la web.
-  // El bloque de silos/equipos se desplaza hacia abajo sin cambiar el diseño base.
-  ws.spliceRows(39,0,...Array.from({length:8},()=>[]));
 
   for(let id=1;id<=42;id++){
    const t=tanks.find(x=>Number(x.id)===id)||{};
@@ -445,45 +441,44 @@ async function exportReportExcel(){
    ws.getCell(cols.lgs+row).value=t.lgs==null||t.lgs===''?null:Number(t.lgs);
   }
 
-  // Totales calculados con la misma lista y los mismos volúmenes que muestra la web.
   const fluidSums={};FLUIDS.forEach(f=>fluidSums[f]=0);
   let grandTotal=0;
   tanks.forEach(t=>{
+   const fluid=String(t.tipo_fluido||'').trim().toUpperCase();
    const v=Math.max(0,Number(t.volumen)||0);
-   if(FLUIDS.includes(t.tipo_fluido)){
-    fluidSums[t.tipo_fluido]=(fluidSums[t.tipo_fluido]||0)+v;
-    grandTotal+=v;
+   if(Object.prototype.hasOwnProperty.call(fluidSums,fluid)){
+    fluidSums[fluid]+=v;grandTotal+=v;
    }
   });
-  FLUIDS.forEach((fluid,i)=>{
+  const leftFluids=['OBM EQUIPOS','LIVIANO','SALMUERA','AGUA','OBM DESPACHO','DIESEL CONTAMINADO','FONDO PILETA'];
+  const rightFluids=['BASE','BASE CONCENTRADO','BASE CON TRON','DIESEL','KILL MUD','TRON'];
+  leftFluids.forEach((fluid,i)=>{
    const row=34+i;
    ws.getCell('A'+row).value=fluid;
    ws.getCell('B'+row).value=fluidSums[fluid]||0;
   });
-  // Se eliminan los antiguos subtotales OBM pesado/liviano y auxiliares.
-  for(let row=34;row<=46;row++){
-   ws.getCell('C'+row).value=null;
-   ws.getCell('D'+row).value=null;
-  }
-  ws.getCell('A46').value='TOTAL GENERAL';
-  ws.getCell('B46').value=grandTotal;
+  rightFluids.forEach((fluid,i)=>{
+   const row=34+i;
+   ws.getCell('C'+row).value=fluid;
+   ws.getCell('D'+row).value=fluidSums[fluid]||0;
+  });
+  ws.getCell('C40').value='TOTAL GENERAL';
+  ws.getCell('D40').value=grandTotal;
 
-  // Comentarios operativos deliberadamente en blanco.
-  ws.getCell('E47').value=null;
-
-  // Silos de la web; el bloque se desplazó 9 filas por la ampliación del resumen.
+  // Comentarios operativos quedan en blanco, sin modificar el bloque ni sus celdas combinadas.
+  // Actualizar únicamente los valores de silos en las celdas de la plantilla nueva.
   [0,1,2].forEach(i=>{
    const v=$('silo'+i)?.value;
-   ws.getCell('B'+(49+i)).value=v==null||v===''?null:Number(v);
+   ws.getCell('B'+(43+i)).value=v==null||v===''?null:Number(v);
   });
-  ws.getCell('B52').value=[0,1,2].reduce((sum,i)=>sum+Math.max(0,Number($('silo'+i)?.value)||0),0);
+  ws.getCell('B46').value=[0,1,2].reduce((sum,i)=>sum+Math.max(0,Number($('silo'+i)?.value)||0),0);
 
   const buffer=await wb.xlsx.writeBuffer();
   const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='LMP-YPF-LOMA CAMPANA-REPORTE 20 HS act (version 2).xlsx';
+  a.href=url;a.download='LMP-YPF-LOMA CAMPANA-REPORTE 20 HS.xlsx';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
-  setStatus('Reporte Excel descargado','Fluidos y totales tomados de la web; comentarios operativos en blanco.');
+  setStatus('Reporte Excel descargado','13 fluidos y sus totales completados automáticamente; comentarios operativos en blanco.');
  }catch(e){console.error('Excel export error:',e);setStatus('No se pudo generar el Excel',e.message||String(e));alert('No se pudo generar el Excel: '+(e.message||e))}
  finally{btn.disabled=false;btn.textContent=oldText}
 }
