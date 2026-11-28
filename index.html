@@ -25,6 +25,13 @@ main{padding:14px;max-width:1800px;margin:auto}.statusbar{display:flex;gap:10px;
 .turn-data-grid .operator-field-9{grid-column:4;grid-row:1}.turn-data-grid .operator-field-10{grid-column:4;grid-row:2}.turn-data-grid .operator-field-11{grid-column:4;grid-row:3}.turn-data-grid .operator-field-12{grid-column:4;grid-row:4}
 .turn-data-grid .turn-field{display:grid;grid-template-columns:105px minmax(0,1fr);gap:6px;align-items:center;min-width:0}
 .turn-data-grid label{display:block;font-size:10px;font-weight:750;color:#333;margin:0;white-space:nowrap;text-transform:uppercase}
+.turn-data-grid .turn-field{position:relative}
+.personnel-edit-btn{position:absolute;right:4px;top:-3px;width:17px;height:17px;min-height:0;padding:0;border:0;background:transparent;color:#777;font-size:12px;line-height:17px;opacity:0;cursor:pointer;transition:opacity .15s}
+.turn-field:hover .personnel-edit-btn,.personnel-edit-btn:focus-visible{opacity:1}
+.personnel-edit-btn:hover{color:#d71920;background:transparent;filter:none}
+.turn-data-grid .turn-field:has(.personnel-edit-btn) select{padding-right:24px}
+@media(hover:none){.personnel-edit-btn{opacity:.65}}
+
 .turn-data-grid input{min-width:0;height:25px;padding:3px 6px;font-size:12px;border-radius:2px}
 @media(max-width:1250px){.turn-data-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.turn-data-grid .turn-meta{grid-column:1/-1;grid-row:auto;grid-template-columns:1fr 1fr}.turn-data-grid .operator-field{grid-column:auto!important;grid-row:auto!important}}
 @media(max-width:600px){.turn-data-grid{grid-template-columns:1fr}.turn-data-grid .turn-meta{grid-template-columns:1fr}.turn-data-grid .turn-field{grid-template-columns:100px minmax(0,1fr)}}
@@ -344,10 +351,10 @@ button{transition:filter .15s ease}
  <section class="panel turn-data-panel">
   <div class="panel-content turn-data-grid">
    <div class="turn-meta">
-    <div class="turn-field"><label for="companyInput">Company Man:</label><select id="companyInput"></select></div>
-    <div class="turn-field"><label for="supervisorInput">LMP Supervisor:</label><select id="supervisorInput"></select></div>
+    <div class="turn-field"><label for="companyInput">Company Man:</label><button type="button" class="personnel-edit-btn" data-list="company" title="Editar nombres de Company Man" aria-label="Editar nombres de Company Man">✎</button><select id="companyInput"></select></div>
+    <div class="turn-field"><label for="supervisorInput">LMP Supervisor:</label><button type="button" class="personnel-edit-btn" data-list="supervisor" title="Editar nombres de LMP Supervisor" aria-label="Editar nombres de LMP Supervisor">✎</button><select id="supervisorInput"></select></div>
    </div>
-<div class="operator-group"><div class="turn-field operator-field operator-field-1"><label for="operator1">Operador 1:</label><select id="operator1"></select></div><div class="turn-field operator-field operator-field-2"><label for="operator2">Operador 2:</label><select id="operator2"></select></div><div class="turn-field operator-field operator-field-3"><label for="operator3">Operador 3:</label><select id="operator3"></select></div><div class="turn-field operator-field operator-field-4"><label for="operator4">Operador 4:</label><select id="operator4"></select></div></div><div class="operator-group"><div class="turn-field operator-field operator-field-5"><label for="operator5">Operador 5:</label><select id="operator5"></select></div><div class="turn-field operator-field operator-field-6"><label for="operator6">Operador 6:</label><select id="operator6"></select></div><div class="turn-field operator-field operator-field-7"><label for="operator7">Operador 7:</label><select id="operator7"></select></div><div class="turn-field operator-field operator-field-8"><label for="operator8">Operador 8:</label><select id="operator8"></select></div></div><div class="operator-group"><div class="turn-field operator-field operator-field-9"><label for="operator9">Operador 9:</label><select id="operator9"></select></div><div class="turn-field operator-field operator-field-10"><label for="operator10">Operador 10:</label><select id="operator10"></select></div><div class="turn-field operator-field operator-field-11"><label for="operator11">Operador 11:</label><select id="operator11"></select></div><div class="turn-field operator-field operator-field-12"><label for="operator12">Operador 12:</label><select id="operator12"></select></div></div>
+<div class="operator-group"><div class="turn-field operator-field operator-field-1"><label for="operator1">Operador 1:</label><button type="button" class="personnel-edit-btn" data-list="operators" title="Editar nombres de operadores" aria-label="Editar nombres de operadores">✎</button><select id="operator1"></select></div><div class="turn-field operator-field operator-field-2"><label for="operator2">Operador 2:</label><select id="operator2"></select></div><div class="turn-field operator-field operator-field-3"><label for="operator3">Operador 3:</label><select id="operator3"></select></div><div class="turn-field operator-field operator-field-4"><label for="operator4">Operador 4:</label><select id="operator4"></select></div></div><div class="operator-group"><div class="turn-field operator-field operator-field-5"><label for="operator5">Operador 5:</label><select id="operator5"></select></div><div class="turn-field operator-field operator-field-6"><label for="operator6">Operador 6:</label><select id="operator6"></select></div><div class="turn-field operator-field operator-field-7"><label for="operator7">Operador 7:</label><select id="operator7"></select></div><div class="turn-field operator-field operator-field-8"><label for="operator8">Operador 8:</label><select id="operator8"></select></div></div><div class="operator-group"><div class="turn-field operator-field operator-field-9"><label for="operator9">Operador 9:</label><select id="operator9"></select></div><div class="turn-field operator-field operator-field-10"><label for="operator10">Operador 10:</label><select id="operator10"></select></div><div class="turn-field operator-field operator-field-11"><label for="operator11">Operador 11:</label><select id="operator11"></select></div><div class="turn-field operator-field operator-field-12"><label for="operator12">Operador 12:</label><select id="operator12"></select></div></div>
  </section>
 
  <!-- PRIMERO: LAS 42 PILETAS -->
@@ -412,27 +419,24 @@ const DEFAULT_TURN_LISTS={
 };
 let turnLists=JSON.parse(JSON.stringify(DEFAULT_TURN_LISTS));
 function addSelectOption(select,value){const v=String(value||'').trim();if(!v)return;if(!Array.from(select.options).some(o=>o.value===v)){const opt=document.createElement('option');opt.value=v;opt.textContent=v;select.insertBefore(opt,select.querySelector('option[value="__other__"]'))}}
-function populateTurnSelect(select,list){select.innerHTML='';const blank=document.createElement('option');blank.value='';blank.textContent='— Seleccionar —';select.appendChild(blank);list.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o)});const other=document.createElement('option');other.value='__other__';other.textContent='＋ Otro…';select.appendChild(other)}
+function populateTurnSelect(select,list){select.innerHTML='';const blank=document.createElement('option');blank.value='';blank.textContent='— Seleccionar —';select.appendChild(blank);list.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o)})}
 function initTurnSelects(){try{const saved=JSON.parse(localStorage.getItem('mudPlantTurnLists')||'{}');for(const k of Object.keys(turnLists)){if(Array.isArray(saved[k]))turnLists[k]=[...new Set([...turnLists[k],...saved[k].map(v=>String(v).trim()).filter(Boolean)])]}}catch(e){}populateTurnSelect($('companyInput'),turnLists.company);populateTurnSelect($('supervisorInput'),turnLists.supervisor);for(let i=1;i<=12;i++)populateTurnSelect($('operator'+i),turnLists.operators)}
 function persistTurnLists(){try{localStorage.setItem('mudPlantTurnLists',JSON.stringify(turnLists))}catch(e){console.warn('No se pudieron guardar las listas de personal',e)}}
-function editOperatorNames(){
- const current=[...turnLists.operators];
- const entered=prompt('Editá los nombres disponibles para los operadores. Escribí un nombre por línea:',current.join('\n'));
+function editPersonnelList(key){
+ const labels={company:'Company Man',supervisor:'LMP Supervisor',operators:'Operadores'};
+ const current=[...turnLists[key]];
+ const entered=prompt('Editar nombres de '+labels[key]+'. Escribí un nombre por línea:',current.join('\\n'));
  if(entered===null)return;
- const names=[...new Set(entered.split(/\r?\n/).map(v=>v.trim()).filter(Boolean))];
+ const names=[...new Set(entered.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean))];
  if(!names.length){alert('Debe quedar al menos un nombre en la lista.');return}
- const selected=Array.from({length:12},(_,i)=>$('operator'+(i+1)).value);
- turnLists.operators=names;
- for(let i=1;i<=12;i++){
-  const el=$('operator'+i);
-  const keep=selected[i-1];
-  populateTurnSelect(el,turnLists.operators);
-  if(keep&&turnLists.operators.includes(keep))el.value=keep;
-  else el.value='';
- }
+ const ids=key==='company'?['companyInput']:key==='supervisor'?['supervisorInput']:Array.from({length:12},(_,i)=>'operator'+(i+1));
+ const selected=ids.map(id=>$(id).value);
+ turnLists[key]=names;
+ ids.forEach((id,i)=>{const el=$(id);populateTurnSelect(el,names);el.value=selected[i]&&names.includes(selected[i])?selected[i]:''});
  persistTurnLists();saveLocal();
 }
-function handleTurnSelectChange(e){const el=e.target;if(el.value==='__other__'){const entered=prompt('Ingresá el nombre nuevo:');if(entered&&entered.trim()){const value=entered.trim();const key=el.id==='companyInput'?'company':el.id==='supervisorInput'?'supervisor':'operators';if(!turnLists[key].includes(value))turnLists[key].push(value);if(key==='operators'){for(let i=1;i<=12;i++)addSelectOption($('operator'+i),value)}else addSelectOption(el,value);el.value=value;persistTurnLists()}else el.value=''}saveLocal()}
+function handleTurnSelectChange(e){saveLocal()}
+document.querySelectorAll('.personnel-edit-btn').forEach(btn=>btn.addEventListener('click',()=>editPersonnelList(btn.dataset.list)));
 function getTurnData(){return {company:$('companyInput').value.trim(),supervisor:$('supervisorInput').value.trim(),operators:Array.from({length:12},(_,i)=>$('operator'+(i+1)).value.trim())}}
 function saveLocal(){const data={tanks,silos:[0,1,2].map(i=>Number($('silo'+i).value)||0),generalObs:$('generalObs').value,turnData:getTurnData()};try{localStorage.setItem('mudPlantDraft',JSON.stringify(data))}catch(e){console.warn('No se pudo guardar el borrador local',e)}}
 function loadTurnData(d){const t=d&&d.turnData;if(!t)return;[['companyInput',t.company],['supervisorInput',t.supervisor]].forEach(([id,v])=>{if(v){addSelectOption($(id),v);$(id).value=v}});(t.operators||[]).forEach((v,i)=>{if(i<12&&v){addSelectOption($('operator'+(i+1)),v);$('operator'+(i+1)).value=v}})}
