@@ -419,7 +419,7 @@ async function exportReportExcel(){
  btn.disabled=true;btn.textContent='Completando Excel...';
  try{
   if(!window.ExcelJS)throw new Error('No se pudo cargar ExcelJS. Revisá la conexión a internet.');
-  const response=await fetch('./reporte_20hs_template.xlsx?'+Date.now(),{cache:'no-store'});
+  const response=await fetch('./LMP-YPF-LOMA%20CAMPANA-REPORTE%2020%20HS%20act%20(version%202)%201.xlsx?'+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('No se encontró la planilla original en el repositorio.');
   const wb=new ExcelJS.Workbook();
   await wb.xlsx.load(await response.arrayBuffer());
