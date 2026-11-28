@@ -318,6 +318,88 @@ button{transition:filter .15s ease}
   #tankTables input[data-field="volumen"] { appearance: textfield; -moz-appearance: textfield; }
 }
 
+
+/* AJUSTE DEFINITIVO PDF: todo el parte en una sola hoja A4 apaisada */
+@page { size: A4 landscape; margin: 3mm; }
+@media print {
+  html, body {
+    width: 341mm !important;
+    height: 240mm !important;
+    min-height: 240mm !important;
+    max-height: 240mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  body {
+    zoom: .85 !important;
+    page-break-after: avoid !important;
+    break-after: avoid-page !important;
+  }
+  header {
+    width: 341mm !important;
+    margin: 0 0 2mm !important;
+    padding: 2mm !important;
+    min-height: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  main {
+    width: 341mm !important;
+    max-width: none !important;
+    height: 205mm !important;
+    max-height: 205mm !important;
+    overflow: hidden !important;
+    display: grid !important;
+    grid-template-columns: 293mm 48mm !important;
+    grid-template-rows: minmax(0,1fr) !important;
+    gap: 2mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  main > section.panel:has(#tankTables) {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    height: 205mm !important;
+    max-height: 205mm !important;
+    overflow: hidden !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  #tankTables.tanks {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 1.5mm !important;
+    height: 200mm !important;
+    max-height: 200mm !important;
+    overflow: hidden !important;
+  }
+  #tankTables .tank-table {
+    height: 200mm !important;
+    max-height: 200mm !important;
+    overflow: hidden !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  main > .summary-grid {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 48mm !important;
+    max-width: 48mm !important;
+    height: 205mm !important;
+    max-height: 205mm !important;
+    overflow: hidden !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .panel, .tank-table, table, tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
+
 </style>
 </head>
 <body>
