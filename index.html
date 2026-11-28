@@ -281,6 +281,12 @@ button{transition:filter .15s ease}
 
 /* Web: volumenes centrados, destacados con negrita moderada; tablas sin cambios */
 @media screen {
+  #tankTables select[data-field="tipo_fluido"] {
+    text-align: center !important;
+    text-align-last: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
   #tankTables td:nth-child(2) input[data-field="volumen"] {
     font-size: 18px !important;
     font-weight: 600 !important;
