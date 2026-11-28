@@ -29,6 +29,8 @@ main{padding:14px;max-width:1800px;margin:auto}.statusbar{display:flex;gap:10px;
 .turn-data-grid input{min-width:0;height:25px;padding:3px 6px;font-size:12px;border-radius:2px}
 .turn-data-grid select{-webkit-appearance:none!important;appearance:none!important;background-image:none!important;padding-right:6px!important}
 .turn-data-grid select::-ms-expand{display:none}
+.turn-data-grid select:disabled{opacity:1!important;color:#242424!important;background:#fff!important;cursor:default!important;-webkit-text-fill-color:#242424!important}
+
 
 /* Menú discreto para reemplazar nombres de personal */
 .personnel-context-menu{position:fixed;z-index:99999;display:none;background:#fff;border:1px solid #c8c8c8;box-shadow:0 3px 12px #0002;padding:3px;min-width:145px;border-radius:3px}
@@ -420,7 +422,7 @@ const DEFAULT_TURN_LISTS={
 };
 let turnLists=JSON.parse(JSON.stringify(DEFAULT_TURN_LISTS));
 function addSelectOption(select,value){const v=String(value||'').trim();if(!v)return;if(!Array.from(select.options).some(o=>o.value===v)){const opt=document.createElement('option');opt.value=v;opt.textContent=v;select.insertBefore(opt,select.querySelector('option[value="__other__"]'))}}
-function populateTurnSelect(select,list){select.innerHTML='';const blank=document.createElement('option');blank.value='';blank.textContent='— Seleccionar —';select.appendChild(blank);list.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o)})}
+function populateTurnSelect(select,list){const current=select.value;select.innerHTML='';const value=document.createElement('option');value.value='';value.textContent='';select.appendChild(value);list.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o)});select.value=list.includes(current)?current:'';select.disabled=true;select.title='Para reemplazar el nombre, hacé clic derecho'}
 function initTurnSelects(){try{const saved=JSON.parse(localStorage.getItem('mudPlantTurnLists')||'{}');for(const k of Object.keys(turnLists)){if(Array.isArray(saved[k]))turnLists[k]=[...new Set([...turnLists[k],...saved[k].map(v=>String(v).trim()).filter(Boolean)])]}}catch(e){}populateTurnSelect($('companyInput'),turnLists.company);populateTurnSelect($('supervisorInput'),turnLists.supervisor);for(let i=1;i<=12;i++)populateTurnSelect($('operator'+i),turnLists.operators)}
 function persistTurnLists(){try{localStorage.setItem('mudPlantTurnLists',JSON.stringify(turnLists))}catch(e){console.warn('No se pudieron guardar las listas de personal',e)}}
 function handleTurnSelectChange(e){const el=e.target;if(el.value==='__other__'){const entered=prompt('Ingresá el nombre nuevo:');if(entered&&entered.trim()){const value=entered.trim();const key=el.id==='companyInput'?'company':el.id==='supervisorInput'?'supervisor':'operators';if(!turnLists[key].includes(value))turnLists[key].push(value);if(key==='operators'){for(let i=1;i<=12;i++)addSelectOption($('operator'+i),value)}else addSelectOption(el,value);el.value=value;persistTurnLists()}else el.value=''}saveLocal()}
