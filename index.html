@@ -420,89 +420,81 @@ async function exportReportExcel(){
  const btn=$('reportBtn'),oldText=btn.textContent;
  btn.disabled=true;btn.textContent='Completando Excel...';
  try{
-  if(!window.ExcelJS)throw new Error('No se pudo cargar ExcelJS. Revisá la conexión a internet.');
+  if(!window.JSZip)throw new Error('No se pudo cargar el lector ZIP. Recargá la página.');
   const response=await fetch('./LMP-YPF-LOMA-CAMPANA-REPORTE-20HS-12-FLUIDOS.xlsx?'+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw new Error('No se encontró la nueva planilla de 20 hs en el repositorio.');
-  // Normalizar el XML del logo: algunas versiones de Excel/OpenPyXL guardan
-  // los nodos de dibujo con namespace por defecto; ExcelJS espera el prefijo xdr.
-  if(!window.JSZip)throw new Error('No se pudo cargar el lector ZIP de la planilla. Recargá la página.');
+  if(!response.ok)throw new Error('No se encontró la plantilla Excel en el repositorio.');
+  // Editar directamente el XML de las celdas dentro del XLSX original.
+  // Así se conservan el logo, los estilos, las combinaciones y los demás elementos.
   const zip=await JSZip.loadAsync(await response.arrayBuffer());
-  const drawing=zip.file('xl/drawings/drawing1.xml');
-  if(drawing){
-   let xml=await drawing.async('string');
-   const tags='wsDr|twoCellAnchor|oneCellAnchor|absoluteAnchor|from|to|col|colOff|row|rowOff|pic|nvPicPr|cNvPr|cNvPicPr|blipFill|spPr|clientData|graphicFrame|nvGraphicFramePr|xfrm|off|ext|prstGeom|avLst|ln|prstDash|grpSp|nvGrpSpPr|grpSpPr|sp|nvSpPr|txBody|bodyPr|lstStyle|p|r|t';
-   const tagRegex=new RegExp('<\\/?('+tags+')(?=[\\s/>])','g');
-   xml=xml.replace(tagRegex,m=>m.startsWith('</')?m.replace('</','</xdr:'):m.replace('<','<xdr:'));
-   xml=xml.replace(/<xdr:wsDr\b([^>]*)>/,(m,a)=>'<xdr:wsDr'+a.replace(/\sxmlns="[^"]*"/,'')+' xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing">');
-   zip.file('xl/drawings/drawing1.xml',xml);
-  }
-  const patched=await zip.generateAsync({type:'arraybuffer'});
-  const wb=new ExcelJS.Workbook();
-  await wb.xlsx.load(patched);
-  const ws=wb.getWorksheet('Hoja1')||wb.worksheets[0];
-  if(!ws)throw new Error('La planilla no contiene una hoja de reporte.');
+  const sheetFile=zip.file('xl/worksheets/sheet1.xml');
+  if(!sheetFile)throw new Error('La plantilla no contiene la hoja de reporte esperada.');
+  const parser=new DOMParser(),serializer=new XMLSerializer();
+  const xml=await sheetFile.async('string');
+  const doc=parser.parseFromString(xml,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw new Error('No se pudo leer la estructura de la plantilla Excel.');
+  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const colNum=letters=>{let n=0;for(const c of letters)n=n*26+c.charCodeAt(0)-64;return n};
+  const setCell=(address,value)=>{
+   const m=address.match(/^([A-Z]+)(\d+)$/),col=m[1],rowNum=Number(m[2]);
+   const sheetData=doc.getElementsByTagNameNS(ns,'sheetData')[0];
+   let row=[...sheetData.getElementsByTagNameNS(ns,'row')].find(x=>Number(x.getAttribute('r'))===rowNum);
+   if(!row){row=doc.createElementNS(ns,'row');row.setAttribute('r',String(rowNum));sheetData.appendChild(row)}
+   let cell=[...row.getElementsByTagNameNS(ns,'c')].find(x=>x.getAttribute('r')===address);
+   if(!cell){
+    cell=doc.createElementNS(ns,'c');cell.setAttribute('r',address);
+    const next=[...row.children].find(x=>x.localName==='c'&&colNum(x.getAttribute('r').replace(/\d+$/,''))>colNum(col));
+    row.insertBefore(cell,next||null);
+   }
+   while(cell.firstChild)cell.removeChild(cell.firstChild);
+   if(value===null||value===undefined||value===''){cell.removeAttribute('t');return}
+   if(typeof value==='number'&&Number.isFinite(value)){
+    cell.removeAttribute('t');const v=doc.createElementNS(ns,'v');v.textContent=String(value);cell.appendChild(v);
+   }else{
+    cell.setAttribute('t','inlineStr');const is=doc.createElementNS(ns,'is'),t=doc.createElementNS(ns,'t');t.textContent=String(value);is.appendChild(t);cell.appendChild(is);
+   }
+  };
   const turn=getTurnData();
-  ws.getCell('B7').value=new Date();
-  ws.getCell('D6').value=turn.company||'';
-  ws.getCell('D7').value=turn.supervisor||'';
-
+  setCell('B7',new Date().toLocaleDateString('es-AR'));
+  setCell('D6',turn.company||'');setCell('D7',turn.supervisor||'');
   const operatorCells=['G5','J5','M5','G6','J6','M6','G7','J7','M7','G8','J8','M8'];
-  operatorCells.forEach((cell,i)=>{ws.getCell(cell).value=turn.operators?.[i]||''});
-
-  // Configuración de impresión del Excel: una sola hoja A4 horizontal.
-  ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,verticalCentered:false,margins:{left:0.2,right:0.2,top:0.25,bottom:0.25,header:0.1,footer:0.1}};
-
+  operatorCells.forEach((cell,i)=>setCell(cell,turn.operators?.[i]||''));
   for(let id=1;id<=42;id++){
    const t=tanks.find(x=>Number(x.id)===id)||{};
    const row=id<=22?10+id:11+(id-23);
    const cols=id<=22?{name:'A',fluid:'B',volume:'C',density:'D',lgs:'E'}:{name:'G',fluid:'H',volume:'J',density:'K',lgs:'L'};
-   ws.getCell(cols.name+row).value=t.nombre??'';
-   ws.getCell(cols.fluid+row).value=t.tipo_fluido??'';
-   ws.getCell(cols.volume+row).value=t.volumen==null||t.volumen===''?null:Number(t.volumen);
-   ws.getCell(cols.density+row).value=t.densidad==null||t.densidad===''?null:Number(t.densidad);
-   ws.getCell(cols.lgs+row).value=t.lgs==null||t.lgs===''?null:Number(t.lgs);
+   setCell(cols.name+row,t.nombre??'');setCell(cols.fluid+row,t.tipo_fluido??'');
+   setCell(cols.volume+row,t.volumen==null||t.volumen===''?null:Number(t.volumen));
+   setCell(cols.density+row,t.densidad==null||t.densidad===''?null:Number(t.densidad));
+   setCell(cols.lgs+row,t.lgs==null||t.lgs===''?null:Number(t.lgs));
   }
-
   const fluidSums={};FLUIDS.forEach(f=>fluidSums[f]=0);
-  let grandTotal=0;
-  tanks.forEach(t=>{
-   const fluid=String(t.tipo_fluido||'').trim().toUpperCase();
-   const v=Math.max(0,Number(t.volumen)||0);
-   if(Object.prototype.hasOwnProperty.call(fluidSums,fluid)){
-    fluidSums[fluid]+=v;grandTotal+=v;
-   }
-  });
+  tanks.forEach(t=>{const f=String(t.tipo_fluido||'').trim().toUpperCase(),v=Math.max(0,Number(t.volumen)||0);if(Object.prototype.hasOwnProperty.call(fluidSums,f))fluidSums[f]+=v});
   const leftFluids=['OBM EQUIPOS','LIVIANO','SALMUERA','AGUA','OBM DESPACHO','DIESEL CONTAMINADO'];
   const rightFluids=['BASE','BASE CONCENTRADO','BASE CON TRON','DIESEL','KILL MUD','TRON'];
-  leftFluids.forEach((fluid,i)=>{
-   const row=34+i;
-   ws.getCell('A'+row).value=fluid;
-   ws.getCell('B'+row).value=fluidSums[fluid]||0;
-  });
-  rightFluids.forEach((fluid,i)=>{
-   const row=34+i;
-   ws.getCell('C'+row).value=fluid;
-   ws.getCell('D'+row).value=fluidSums[fluid]||0;
-  });
-  ws.getCell('A40').value='TOTAL GENERAL';
-  ws.getCell('B40').value=leftFluids.concat(rightFluids).reduce((sum,fluid)=>sum+(fluidSums[fluid]||0),0);
-  ws.getCell('C40').value=null;
-  ws.getCell('D40').value=null;
-
-  // Comentarios operativos quedan en blanco, sin modificar el bloque ni sus celdas combinadas.
-  // Actualizar únicamente los valores de silos en las celdas de la plantilla nueva.
-  [0,1,2].forEach(i=>{
-   const v=$('silo'+i)?.value;
-   ws.getCell('B'+(43+i)).value=v==null||v===''?null:Number(v);
-  });
-  ws.getCell('B46').value=[0,1,2].reduce((sum,i)=>sum+Math.max(0,Number($('silo'+i)?.value)||0),0);
-
-  const buffer=await wb.xlsx.writeBuffer();
-  const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='LMP-YPF-LOMA CAMPANA-REPORTE 20 HS.xlsx';
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
-  setStatus('Reporte Excel descargado','12 fluidos y sus totales completados automáticamente; comentarios operativos en blanco.');
+  leftFluids.forEach((f,i)=>{setCell('A'+(34+i),f);setCell('B'+(34+i),fluidSums[f]||0)});
+  rightFluids.forEach((f,i)=>{setCell('C'+(34+i),f);setCell('D'+(34+i),fluidSums[f]||0)});
+  setCell('A40','TOTAL GENERAL');setCell('B40',leftFluids.concat(rightFluids).reduce((a,f)=>a+(fluidSums[f]||0),0));
+  setCell('C40',null);setCell('D40',null);
+  [0,1,2].forEach(i=>{const v=$('silo'+i)?.value;setCell('B'+(43+i),v==null||v===''?null:Number(v))});
+  setCell('B46',[0,1,2].reduce((sum,i)=>sum+Math.max(0,Number($('silo'+i)?.value)||0),0));
+  // Ajustar impresión del propio Excel a una sola página A4 apaisada.
+  let sheetPr=doc.getElementsByTagNameNS(ns,'sheetPr')[0];
+  if(!sheetPr){sheetPr=doc.createElementNS(ns,'sheetPr');doc.documentElement.insertBefore(sheetPr,doc.documentElement.firstChild)}
+  let setupPr=sheetPr.getElementsByTagNameNS(ns,'pageSetUpPr')[0];
+  if(!setupPr){setupPr=doc.createElementNS(ns,'pageSetUpPr');sheetPr.appendChild(setupPr)}
+  setupPr.setAttribute('fitToPage','1');
+  const addOrUpdate=(name,attrs)=>{
+   let el=doc.getElementsByTagNameNS(ns,name)[0];
+   if(!el){el=doc.createElementNS(ns,name);const drawing=doc.getElementsByTagNameNS(ns,'drawing')[0];doc.documentElement.insertBefore(el,drawing||null)}
+   Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));
+  };
+  addOrUpdate('pageMargins',{left:'0.2',right:'0.2',top:'0.25',bottom:'0.25',header:'0.1',footer:'0.1'});
+  addOrUpdate('pageSetup',{paperSize:'9',orientation:'landscape',fitToWidth:'1',fitToHeight:'1'});
+  zip.file('xl/worksheets/sheet1.xml',serializer.serializeToString(doc));
+  const out=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+  const url=URL.createObjectURL(out),a=document.createElement('a');a.href=url;a.download='LMP-YPF-LOMA CAMPANA-REPORTE 20 HS.xlsx';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  setStatus('Reporte Excel descargado','Datos completados; plantilla original, logo y formato conservados. Configurado para una sola hoja A4 horizontal.');
  }catch(e){console.error('Excel export error:',e);setStatus('No se pudo generar el Excel',e.message||String(e));alert('No se pudo generar el Excel: '+(e.message||e))}
  finally{btn.disabled=false;btn.textContent=oldText}
 }
