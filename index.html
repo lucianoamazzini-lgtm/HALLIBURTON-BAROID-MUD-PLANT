@@ -394,7 +394,7 @@ function renderTotals(){const sums={};FLUIDS.forEach(f=>sums[f]=0);let total=0;t
 const DEFAULT_TURN_LISTS={
  company:['Marcos Posse','Alfredo Nuñez'],
  supervisor:['David Mardones','Bautista Landoni'],
- operators:['Braian Inostrosa','Carlos Tejerina','Enzo Aracena','Osvaldo Maire','Azanza Diego','Eros Oran','Fabian Villablanca','Jose Quijada','Luciano Mazzini','Oriana Valenzuela','Juan M. Rodriguez','Facundo Valero','Martin Vivanco','Paola Velazquez']
+ operators:['Brian Inostroza','Osvaldo Maire','Fabian Villablanca','Oriana Valenzuela','Carlos Tejerina','Azanza Diego','Jose Quijada','Juan M. Rodriguez','Enzo Aracena','Eros Oran','Luciano Mazzini']
 };
 let turnLists=JSON.parse(JSON.stringify(DEFAULT_TURN_LISTS));
 function addSelectOption(select,value){const v=String(value||'').trim();if(!v)return;if(!Array.from(select.options).some(o=>o.value===v)){const opt=document.createElement('option');opt.value=v;opt.textContent=v;select.insertBefore(opt,select.querySelector('option[value="__other__"]'))}}
@@ -488,7 +488,7 @@ $('reportBtn').addEventListener('click',exportReportExcel);
 ['companyInput','supervisorInput',...Array.from({length:12},(_,i)=>'operator'+(i+1))].forEach(id=>$(id).addEventListener('change',handleTurnSelectChange));
 $('saveBtn').addEventListener('click',async()=>{clearTimeout(saveTimer);saveTimer=null;saveLocal();await saveRemote();hasUnsavedEdits=false});$('printBtn').addEventListener('click',()=>{updatePrintDate();window.print()});$('csvBtn').addEventListener('click',()=>{const rows=[['Pileta','Volumen (m3)','Tipo de fluido','Densidad (g/l)','LGS (%)','Observaciones'],...tanks.map(t=>[t.nombre,t.volumen,t.tipo_fluido,t.densidad??'',t.lgs??'',t.observaciones])];const csv='\uFEFF'+rows.map(row=>row.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='parte-mud-plant.csv';a.click();URL.revokeObjectURL(url)});
 [0,1,2].forEach(i=>$('silo'+i).addEventListener('input',()=>{renderTotals();saveLocal();hasUnsavedEdits=true;queueRemoteSave()}));['generalObs'].forEach(id=>$(id).addEventListener('input',saveLocal));
-async function init(){initTurnSelects();loadLocal();makeTables();renderTotals();if(!window.supabase||!window.supabase.createClient){setStatus('Biblioteca no disponible','No se cargó Supabase. Revisá la conexión a internet y recargá la página.');return}try{supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);await loadRemote();setInterval(refreshRemote,30000)}catch(e){console.error(e);setStatus('Error de inicialización','No se pudo iniciar la conexión con Supabase.')}}
+async function init(){initTurnSelects();loadLocal();makeTables();renderTotals();if(!window.supabase||!window.supabase.createClient){setStatus('Biblioteca no disponible','No se cargó Supabase. Revisá la conexión a internet y recargá la página.');return}try{supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);await loadRemote();DEFAULT_TURN_LISTS.operators.forEach((name,i)=>{const el=$('operator'+(i+1));if(el){addSelectOption(el,name);el.value=name}});$('operator12').value='';saveLocal();setInterval(refreshRemote,30000)}catch(e){console.error(e);setStatus('Error de inicialización','No se pudo iniciar la conexión con Supabase.')}}
 init();
 </script>
 </body>
