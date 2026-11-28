@@ -1,103 +1,93 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reporte 20:00 hs | Mud Plant Loma Campana</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LMP - Reporte 20 hs</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--red:#d71920;--ink:#252525;--line:#aeb6bf;--paper:#fff;--bg:#eef0f2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#20252a;font:12px Arial,sans-serif}
-header{background:#fff;border-bottom:4px solid var(--red);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{margin:0;color:var(--red);font-size:24px;text-transform:uppercase;letter-spacing:.4px}header p{margin:4px 0 0;color:#555}
-.actions{display:flex;gap:7px;flex-wrap:wrap}button{border:1px solid #bbb;background:#fff;padding:9px 12px;font-weight:bold;cursor:pointer;border-radius:3px}button.primary{background:var(--red);color:#fff;border-color:var(--red)}button.dark{background:#252525;color:#fff;border-color:#252525}
-main{max-width:1500px;margin:14px auto;padding:0 12px}.status{background:#fff;border:1px solid var(--line);padding:8px 10px;margin-bottom:9px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.sheet{background:var(--paper);border:1px solid #8f969d;padding:10px;box-shadow:0 2px 8px #00000010}
-.section-title{background:#333;color:#fff;font-weight:bold;padding:6px 8px;margin:10px 0 5px;border-left:4px solid var(--red);text-transform:uppercase}
-.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:8px}.field{display:flex;align-items:center;gap:5px;min-width:0}.field label{font-weight:bold;white-space:nowrap}.field input{min-width:0;flex:1}
-input,textarea,select{font:inherit;border:1px solid #c4cbd1;padding:5px;background:#fff;width:100%;min-width:0;border-radius:2px;color:#20252a}
-input[readonly]{background:#f0f1f2;font-weight:bold}
-.roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.roster .field{border:1px solid #d5d9dd;padding:3px}
-.tank-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tank-table{width:100%;border-collapse:collapse;table-layout:fixed}.tank-table th,.tank-table td,.grid-table th,.grid-table td{border:1px solid var(--line);padding:4px;text-align:center}.tank-table th,.grid-table th{background:#e8eaec;font-weight:bold}.tank-table td:first-child{font-weight:bold;width:12%}.tank-table td:nth-child(2){text-align:left}.tank-table td:nth-child(3){font-weight:bold}.tank-table .num{text-align:right;font-variant-numeric:tabular-nums}
-.lower{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid-table{width:100%;border-collapse:collapse}.grid-table td:first-child{text-align:left;font-weight:bold}.grid-table input{text-align:center}.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.comments{min-height:100px;resize:vertical}.note{font-size:11px;color:#555;margin:5px 0}.calc{background:#f3f4f5;font-weight:bold}
-@media(max-width:850px){.meta{grid-template-columns:1fr 1fr}.roster{grid-template-columns:1fr 1fr}.tank-wrap,.lower{grid-template-columns:1fr}}
-@page{size:A4 landscape;margin:7mm}
-@media print{body{background:#fff;font-size:8px}.no-print{display:none!important}main{max-width:none;margin:0;padding:0}.sheet{border:0;box-shadow:none;padding:0}.section-title{margin:5px 0 3px;padding:4px}.meta{gap:3px}.roster{gap:2px}.field{gap:3px}.field label{font-size:7px}input,textarea{padding:2px;font-size:8px;border:0;background:transparent!important;color:#111!important}.tank-wrap{gap:5px}.tank-table th,.tank-table td,.grid-table th,.grid-table td{padding:2px;font-size:7px}.lower{gap:5px}.comments{min-height:55px}.section-title{break-after:avoid}}
-</style></head>
-<body>
-<header><div><h1>Reporte de las 20:00 hs</h1><p>LMP Loma Campana · YPF · Mud Plant</p></div>
-<div class="actions no-print"><button class="dark" id="backBtn">Volver a Mud Plant</button><button id="refreshBtn">Actualizar piletas</button><button id="excelBtn">Exportar a Excel</button><button class="primary" id="printBtn">Imprimir reporte</button></div></header>
-<main><div class="status"><span id="status">Conectando con la base compartida…</span><span>Fecha del reporte: <input id="reportDate" type="date" style="width:auto" class="no-print"><strong id="dateLabel" class="print-only"></strong></span></div>
-<div class="sheet" id="sheet">
-<div class="meta">
-<div class="field"><label>País</label><input data-save="pais" value="Argentina"></div>
-<div class="field"><label>Cliente</label><input data-save="cliente" value="YPF"></div>
-<div class="field"><label>Locación</label><input data-save="locacion" value="LMP Loma Campana"></div>
-<div class="field"><label>Hora</label><input data-save="hora" value="20 hs" readonly></div>
-<div class="field"><label>Company Man</label><input data-save="companyMan"></div>
-<div class="field"><label>Supervisor LMP</label><input data-save="supervisor"></div>
-<div class="field"><label>Fecha</label><input id="dateText" readonly></div>
-<div class="field"><label>Turno</label><input data-save="turno" placeholder="Día / Noche"></div>
-</div>
-<div class="section-title">Personal / Operadores</div><div class="roster" id="roster"></div>
-<div class="section-title">Seguimiento de piletas · datos automáticos de Mud Plant (solo lectura)</div>
-<div class="tank-wrap"><table class="tank-table"><thead><tr><th>Pileta</th><th>Fluido</th><th>Volumen m³</th><th>Densidad g/l</th><th>LGS %</th></tr></thead><tbody id="tankLeft"></tbody></table>
-<table class="tank-table"><thead><tr><th>Pileta</th><th>Fluido</th><th>Volumen m³</th><th>Densidad g/l</th><th>LGS %</th></tr></thead><tbody id="tankRight"></tbody></table></div>
-<div class="note">Las piletas se actualizan desde la base compartida. No se pueden modificar desde este reporte.</div>
-<div class="section-title">Resumen volumétrico y control de sólidos</div>
-<div class="lower">
-<div><table class="grid-table"><thead><tr><th>Resumen de volúmenes</th><th>m³</th></tr></thead><tbody>
-<tr><td>Vol. OBM pesado (densidad ≥ 1400 g/l)</td><td id="obmHeavy" class="calc">0</td></tr>
-<tr><td>Vol. Diesel</td><td id="diesel" class="calc">0</td></tr>
-<tr><td>Vol. OBM liviano (densidad &lt; 1400 g/l)</td><td id="obmLight" class="calc">0</td></tr>
-<tr><td>Vol. Agua</td><td id="water" class="calc">0</td></tr>
-<tr><td>Vol. Tron</td><td id="tron" class="calc">0</td></tr>
-<tr><td>Vol. Salmuera</td><td id="brine" class="calc">0</td></tr>
-<tr><td>Vol. Total OBM</td><td id="obmTotal" class="calc">0</td></tr>
-<tr><td>Vol. Total Auxiliar</td><td id="auxTotal" class="calc">0</td></tr>
-</tbody></table></div>
-<div><table class="grid-table"><thead><tr><th colspan="2">Control de sólidos</th></tr></thead><tbody>
-<tr><td>Volumen inicial</td><td><input data-save="solidos_vol_inicial"></td></tr><tr><td>Volumen final</td><td><input data-save="solidos_vol_final"></td></tr>
-<tr><td>Volumen descartado</td><td><input data-save="solidos_vol_descartado"></td></tr><tr><td>Densidad inicial</td><td><input data-save="solidos_den_inicial"></td></tr>
-<tr><td>Densidad final</td><td><input data-save="solidos_den_final"></td></tr><tr><td>LGS inicial</td><td><input data-save="solidos_lgs_inicial"></td></tr>
-<tr><td>LGS final</td><td><input data-save="solidos_lgs_final"></td></tr>
-</tbody></table></div></div>
-<div class="lower" style="margin-top:8px">
-<div><div class="section-title">Silos de barita</div><table class="grid-table"><thead><tr><th>Silo</th><th>Barita disponible (tn)</th></tr></thead><tbody>
-<tr><td>Silo 1</td><td><input data-save="silo1"></td></tr><tr><td>Silo 2</td><td><input data-save="silo2"></td></tr><tr><td>Silo 3</td><td><input data-save="silo3"></td></tr><tr><td>Total</td><td id="siloSum" class="calc">0</td></tr>
-</tbody></table></div>
-<div><div class="section-title">Equipos / Horas de operación</div><table class="grid-table"><thead><tr><th>Equipo</th><th>Horas</th></tr></thead><tbody id="equipment"></tbody></table></div></div>
-<div class="section-title">Comentarios operativos</div><textarea class="comments" data-save="comentarios" placeholder="Novedades, maniobras, transferencias, observaciones del turno…"></textarea>
-<div class="field" style="margin-top:7px"><label>IP</label><input data-save="ip" placeholder="Responsable"></div>
-</div></main>
+*{box-sizing:border-box}body{margin:0;background:#e9e9e9;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:10px}
+header{background:#fff;border-bottom:4px solid #c00000;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;color:#c00000}header p{margin:3px 0 0;color:#444}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:8px 12px;border:1px solid #aaa;background:#fff;font-weight:bold;cursor:pointer;border-radius:3px}.actions .primary{background:#c00000;color:white;border-color:#c00000}.actions .dark{background:#292929;color:white;border-color:#292929}
+main{max-width:1500px;margin:12px auto;padding:0 10px}.status{background:#fff;border:1px solid #bbb;padding:7px 9px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sheet{background:#fff;padding:8px;border:1px solid #888;overflow-x:auto}.excel{width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;font-size:9px}
+.excel col:nth-child(1){width:9%}.excel col:nth-child(2){width:9%}.excel col:nth-child(3){width:8%}.excel col:nth-child(4){width:8%}.excel col:nth-child(5){width:7%}.excel col:nth-child(6){width:3%}.excel col:nth-child(7){width:9%}.excel col:nth-child(8){width:8%}.excel col:nth-child(9){width:3%}.excel col:nth-child(10){width:8%}.excel col:nth-child(11){width:8%}.excel col:nth-child(12){width:7%}.excel col:nth-child(13){width:3%}
+.excel td,.excel th{border:1px solid #777;padding:3px 4px;vertical-align:middle;height:21px;overflow-wrap:anywhere}
+.title-cell{font-size:17px;font-weight:bold;text-align:center;color:#c00000;border:2px solid #555!important;height:42px!important;letter-spacing:.4px}
+.label{background:#ebc7b7;font-weight:bold}.red-head{background:#c00000;color:#fff;font-weight:bold;text-align:center}.col-head{background:#fee0d2;text-align:center;font-weight:bold}
+.center{text-align:center}.right{text-align:right}.pile-name{text-align:center;font-weight:bold}.pile-fluid{text-align:center}.pile-num{text-align:center;font-weight:bold;font-variant-numeric:tabular-nums}
+input,textarea{width:100%;border:0;background:transparent;color:#111;font:inherit;padding:2px;min-width:0;outline:none}input:focus,textarea:focus{background:#fff6d8;outline:1px solid #888}input[readonly]{font-weight:bold;text-align:center;background:#f1f1f1}
+.pile-row td{height:19px}.summary-label{background:#fee0d2}.summary-value{text-align:center;font-weight:bold}.solid-label{background:#ebc7b7;text-align:center}.comment-head{background:#c00000;color:white;font-weight:bold;text-align:center}
+.comment-box{height:160px!important;vertical-align:top!important}.comment-box textarea{height:100%;min-height:155px;resize:vertical;line-height:1.35;text-align:left;vertical-align:top}
+.equip-name{background:#fee0d2;text-align:left}.ip-cell{font-weight:bold;text-align:left;vertical-align:middle}
+.fluid-OBM,.fluid-OBM-EQUIPOS{background:#c49a6c}.fluid-OMB-DESPACHO{background:#8b5a2b;color:#fff}.fluid-BASE{background:#a27bf1}.fluid-DIESEL{background:#ffdf35}.fluid-SALMUERA{background:#f39a38}.fluid-AGUA{background:#69b95e}.fluid-TRON{background:#b7c94a}
+.small-note{font-size:8px;color:#555;margin-top:5px}
+@media(max-width:900px){.sheet{overflow-x:auto}.excel{min-width:1000px}}
+@page{size:A4 landscape;margin:6mm}
+@media print{
+ body{background:#fff;font-size:7px}header{display:none!important}main{max-width:none;margin:0;padding:0}.status{display:none!important}.sheet{padding:0;border:0;overflow:visible}
+ .excel{width:100%;font-size:6.7px;table-layout:fixed}.excel td,.excel th{padding:1px 2px;height:14px;border:1px solid #777;line-height:1.05}
+ .title-cell{height:28px!important;font-size:13px}.pile-row td{height:13px}.comment-box{height:90px!important}.comment-box textarea{min-height:85px;font-size:6.5px}
+ input,textarea{font-size:6.7px;padding:0;background:transparent!important;color:#111!important;appearance:none}
+ .small-note{display:none}
+}
+</style></head><body>
+<header><div><h1>Reporte de las 20.00 hs</h1><p>LMP Loma Campana · YPF · Formato basado en planilla Excel</p></div>
+<div class="actions"><button class="dark" id="backBtn">Volver a Mud Plant</button><button id="refreshBtn">Actualizar piletas</button><button id="excelBtn">Exportar Excel</button><button class="primary" id="pdfBtn">Exportar PDF</button></div></header>
+<main><div class="status"><span id="status">Conectando…</span><span>Fecha del reporte: <input id="reportDate" type="date" style="width:125px"></span></div>
+<div class="sheet"><table class="excel" id="reportTable"><colgroup><col><col><col><col><col><col><col><col><col><col><col><col><col></colgroup><tbody id="reportBody"></tbody></table><div class="small-note">Las celdas de piletas se alimentan automáticamente desde Mud Plant y son de solo lectura. El resto de los campos se guarda de forma compartida.</div></div></main>
 <script>
-const URL='https://yvvyjvbagkvragrogmgu.supabase.co';
-const KEY='sb_publishable_Tqssdb9Js9A3vYZV3xyV2A_V-1OF_vu';
-const db=window.supabase.createClient(URL,KEY);
-const $=id=>document.getElementById(id);
-const roster=$('roster'),equipment=$('equipment');
-for(let i=1;i<=12;i++){const d=document.createElement('div');d.className='field';d.innerHTML='<label>Operador '+i+'</label><input data-save="operador_'+i+'">';roster.appendChild(d)}
-['Zaranda 1','Zaranda 2','Decanter 1','Decanter 2','Centrífuga','Bomba centrífuga','Bomba NEMO','Otros'].forEach((n,i)=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+n+'</td><td><input data-save="equipo_'+(i+1)+'"></td>';equipment.appendChild(tr)});
-function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-let activeDate=today(),saveTimer=null,loading=false,lastTankRows=[];
-function status(s){$('status').textContent=s}
-function val(el){return el.value.trim()}
-function formData(){const o={};document.querySelectorAll('[data-save]').forEach(el=>o[el.dataset.save]=el.value);return o}
-function applyData(o){loading=true;document.querySelectorAll('[data-save]').forEach(el=>{if(Object.prototype.hasOwnProperty.call(o||{},el.dataset.save))el.value=o[el.dataset.save]??''});loading=false}
-async function loadReport(){activeDate=$('reportDate').value||today();$('dateText').value=activeDate.split('-').reverse().join('/');$('dateLabel').textContent=$('dateText').value;const {data,error}=await db.from('reportes_20hs').select('datos').eq('fecha',activeDate).maybeSingle();if(error){status('No se pudo cargar el reporte: '+error.message);return}applyData(data&&data.datos?data.datos:{});status('Reporte del '+$('dateText').value+' cargado. Los cambios se guardan automáticamente.')}
-async function saveReport(){if(loading)return;const payload={fecha:activeDate,datos:formData(),actualizado_en:new Date().toISOString()};const {error}=await db.from('reportes_20hs').upsert(payload,{onConflict:'fecha'});status(error?'Error al guardar: '+error.message:'Reporte guardado y compartido · '+new Date().toLocaleTimeString('es-AR'))}
-function queueSave(){if(loading)return;clearTimeout(saveTimer);status('Guardando cambios…');saveTimer=setTimeout(saveReport,900)}
+const URL='https://yvvyjvbagkvragrogmgu.supabase.co',KEY='sb_publishable_Tqssdb9Js9A3vYZV3xyV2A_V-1OF_vu',db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let activeDate='',timer=null,loading=false,tanks=[];
+const field=(key,val='',cls='')=>'<input data-save="'+key+'" value="'+esc(val)+'" class="'+cls+'">';
+const ro=(val,cls='')=>'<input readonly value="'+esc(val)+'" class="'+cls+'">';
+const cell=(content,span=1,cls='',attrs='')=>'<td colspan="'+span+'" class="'+cls+'" '+attrs+'>'+content+'</td>';
+const tr=(...cells)=>'<tr>'+cells.join('')+'</tr>';
+function build(){let h='';
+h+=tr(cell('LMP LOMA CAMPANA · REPORTE OPERATIVO 20:00 HS',13,'title-cell'));
+h+=tr(cell('País',1,'label'),cell(field('pais','Argentina')),cell('Cliente',1,'label'),cell(field('cliente','YPF')),cell('Operador 1',2,'label'),cell(field('operador_1')),cell('Operador 5',2,'label'),cell(field('operador_5')),cell('Operador 9',2,'label'),cell(field('operador_9')));
+h+=tr(cell('Locación',1,'label'),cell(field('locacion','LMP Loma Campana')),cell('Company Man',1,'label'),cell(field('companyMan')),cell('Operador 2',2,'label'),cell(field('operador_2')),cell('Operador 6',2,'label'),cell(field('operador_6')),cell('Operador 10',2,'label'),cell(field('operador_10')));
+h+=tr(cell('Fecha',1,'label'),cell(ro('', 'date-print')),cell('LMP Supervisor',1,'label'),cell(field('supervisor')),cell('Operador 3',2,'label'),cell(field('operador_3')),cell('Operador 7',2,'label'),cell(field('operador_7')),cell('Operador 11',2,'label'),cell(field('operador_11')));
+h+=tr(cell('Hora',1,'label'),cell(ro('20 hs')),cell('',2),cell('Operador 4',2,'label'),cell(field('operador_4')),cell('Operador 8',2,'label'),cell(field('operador_8')),cell('Operador 12',2,'label'),cell(field('operador_12')));
+h+=tr(cell('Seguimiento de Piletas',13,'red-head'));
+h+=tr(cell('Pileta',1,'col-head'),cell('Fluido',1,'col-head'),cell('Volumen (m³)',1,'col-head'),cell('Densidad (g/l)',1,'col-head'),cell('LGS (%)',2,'col-head'),cell('Pileta',1,'col-head'),cell('Fluido',2,'col-head'),cell('Volumen (m³)',1,'col-head'),cell('Densidad (g/l)',1,'col-head'),cell('LGS (%)',2,'col-head'));
+for(let i=0;i<22;i++){const left=i+1,right=i+23;h+=tr(
+cell(ro('HASA '+left,'pile-name'),1,'pile-row'),cell(ro('—','fluid'),1,'pile-row'),cell(ro('0','pile-num'),1,'pile-row'),cell(ro('—'),1,'pile-row'),cell(ro('—'),2,'pile-row'),
+cell(ro('HASA '+right,'pile-name'),1,'pile-row'),cell(ro('—','fluid'),2,'pile-row'),cell(ro('0','pile-num'),1,'pile-row'),cell(ro('—'),1,'pile-row'),cell(ro('—'),2,'pile-row')
+)}
+h+=tr(cell('Control de sólidos',13,'red-head'));
+h+=tr(cell('Vol OBM pesado',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Vol Diesel',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Vol inicial (m³)',1,'solid-label'),cell(field('sol_vol_ini'),1),cell('Volumen descartado',1,'solid-label'),cell(field('sol_vol_desc'),1),cell('Den inicial (g/l)',1,'solid-label'),cell(field('sol_den_ini'),1),cell('LGS inicial (%)',2,'solid-label'),cell(field('sol_lgs_ini'),1));
+h+=tr(cell('Vol OBM liviano',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Vol Agua',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Vol final (m³)',1,'solid-label'),cell(field('sol_vol_fin'),1),cell('Den final (g/l)',1,'solid-label'),cell(field('sol_den_fin'),1),cell('',1),cell('',1),cell('LGS final (%)',2,'solid-label'),cell(field('sol_lgs_fin'),1));
+h+=tr(cell('Vol Tron',1,'summary-label'),cell(ro('0','summary-value'),1),cell('',2),cell('',9));
+h+=tr(cell('Vol Salmuera',1,'summary-label'),cell(ro('0','summary-value'),1),cell('',11));
+h+=tr(cell('Vol Total OBM',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Vol total Auxiliar',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Comentarios operativos',9,'comment-head'));
+h+=tr(cell('Silos',2,'red-head'),cell('Equipos',2,'red-head'),cell(field('comentarios'),9,'comment-box','rowspan="8"'));
+h+=tr(cell('Equipo',1,'label'),cell('Barita disponible (tn)',1,'label'),cell('Equipo',1,'label'),cell('Operación (h)',1,'label'));
+['Silo 1','Silo 2','Silo 3'].forEach((s,i)=>{const names=['Zaranda 1 King Cobra','Zaranda 2 King Cobra','Decanter 1 HS3400'];h+=tr(cell(s),cell(field('silo_'+(i+1))),cell(names[i],'1','equip-name'),cell(field('horas_'+(i+1))))});
+h+=tr(cell('Total',1,'label'),cell(ro('0','summary-value'),1),cell('Decanter 2 HS3400',1,'equip-name'),cell(field('horas_4')));
+h+=tr(cell('IP Andrea Oliva',4,'ip-cell','rowspan="2"'));
+h+=tr();
+$('reportBody').innerHTML=h;
 document.querySelectorAll('[data-save]').forEach(el=>{el.addEventListener('input',queueSave);el.addEventListener('change',queueSave)});
+}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function setStatus(s){$('status').textContent=s}
+function formData(){const o={};document.querySelectorAll('[data-save]').forEach(e=>o[e.dataset.save]=e.value);return o}
+function applyData(o){loading=true;document.querySelectorAll('[data-save]').forEach(e=>{if(Object.prototype.hasOwnProperty.call(o||{},e.dataset.save))e.value=o[e.dataset.save]??''});loading=false}
+async function loadReport(){activeDate=$('reportDate').value||today();const {data,error}=await db.from('reportes_20hs').select('datos').eq('fecha',activeDate).maybeSingle();if(error){setStatus('Error al cargar: '+error.message);return}applyData(data?.datos||{});document.querySelectorAll('.date-print').forEach(e=>e.value=activeDate.split('-').reverse().join('/'));setStatus('Reporte '+activeDate+' cargado y compartido.')}
+async function saveReport(){if(loading)return;const {error}=await db.from('reportes_20hs').upsert({fecha:activeDate,datos:formData(),actualizado_en:new Date().toISOString()},{onConflict:'fecha'});setStatus(error?'Error al guardar: '+error.message:'Guardado compartido · '+new Date().toLocaleTimeString('es-AR'))}
+function queueSave(){if(loading)return;clearTimeout(timer);setStatus('Guardando…');timer=setTimeout(saveReport,900)}
 function fmt(n){return (Number(n)||0).toLocaleString('es-AR',{maximumFractionDigits:1})}
-function renderTanks(rows){lastTankRows=rows||[];const left=$('tankLeft'),right=$('tankRight');left.innerHTML='';right.innerHTML='';const sorted=Array.from({length:42},(_,i)=>lastTankRows.find(t=>Number(t.id)===i+1)||{id:i+1,nombre:'HASA '+(i+1),tipo_fluido:'—',volumen:0,densidad:null,lgs:null});sorted.forEach((t,i)=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+String(t.nombre||('HASA '+(i+1)))+'</td><td>'+String(t.tipo_fluido||'—')+'</td><td class="num">'+fmt(t.volumen)+'</td><td>'+((t.densidad===null||t.densidad==='')?'—':fmt(t.densidad))+'</td><td>'+((t.lgs===null||t.lgs==='')?'—':fmt(t.lgs))+'</td>'; (i<22?left:right).appendChild(tr)});calcVolumes(sorted)}
-function calcVolumes(rows){let heavy=0,light=0,diesel=0,water=0,tron=0,brine=0,obm=0,aux=0;rows.forEach(t=>{const f=String(t.tipo_fluido||'').toUpperCase(),v=Number(t.volumen)||0,d=Number(t.densidad);if(f==='OBM EQUIPOS'||f==='OMB DESPACHO'||f==='OBM DESPACHO'){if(t.densidad!==null&&t.densidad!==''&&d>=1400)heavy+=v;else light+=v}else if(f.includes('DIESEL'))diesel+=v;else if(f==='AGUA')water+=v;else if(f==='TRON')tron+=v;else if(f==='SALMUERA')brine+=v;else aux+=v});obm=heavy+light;$('obmHeavy').textContent=fmt(heavy);$('diesel').textContent=fmt(diesel);$('obmLight').textContent=fmt(light);$('water').textContent=fmt(water);$('tron').textContent=fmt(tron);$('brine').textContent=fmt(brine);$('obmTotal').textContent=fmt(obm);$('auxTotal').textContent=fmt(aux);$('siloSum').textContent=fmt(['silo1','silo2','silo3'].reduce((s,k)=>s+(Number(document.querySelector('[data-save="'+k+'"]').value)||0),0))}
-async function refreshTanks(){const {data,error}=await db.from('piletas').select('id,nombre,volumen,tipo_fluido,densidad,lgs').order('id');if(error){status('Error al actualizar piletas: '+error.message);return}renderTanks(data||[]);status('Piletas actualizadas automáticamente · '+new Date().toLocaleTimeString('es-AR'))}
-$('refreshBtn').addEventListener('click',refreshTanks);
-$('reportDate').value=activeDate;$('reportDate').addEventListener('change',async()=>{clearTimeout(saveTimer);saveTimer=null;await loadReport();await refreshTanks()});
-$('backBtn').addEventListener('click',()=>location.href='./');
-$('printBtn').addEventListener('click',()=>window.print());
-function exportExcel(){const copy=$('sheet').cloneNode(true);copy.querySelectorAll('input,textarea').forEach(el=>{const td=document.createElement('span');td.textContent=el.value||'';el.replaceWith(td)});const html='<html><head><meta charset="utf-8"></head><body>'+copy.outerHTML+'</body></html>';const blob=new Blob(['\ufeff',html],{type:'application/vnd.ms-excel;charset=utf-8'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Reporte-20hs-'+activeDate+'.xls';a.click();URL.revokeObjectURL(u)}
-$('excelBtn').addEventListener('click',exportExcel);
-async function init(){await Promise.all([loadReport(),refreshTanks()]);setInterval(refreshTanks,15000)}
-init();
+function paintFluid(el,fluid){el.className='pile-fluid';const c=String(fluid||'').toUpperCase().replaceAll(' ','-');el.classList.add('fluid-'+c)}
+function renderTanks(rows){tanks=rows||[];const trs=[...$('reportBody').querySelectorAll('tr')];const base=7;for(let i=0;i<22;i++){const row=trs[base+i];const a=tanks.find(t=>Number(t.id)===i+1)||{},b=tanks.find(t=>Number(t.id)===i+23)||{};const vals=[a.nombre||'HASA '+(i+1),a.tipo_fluido||'—',fmt(a.volumen),a.densidad==null?'—':fmt(a.densidad),a.lgs==null?'—':fmt(a.lgs),b.nombre||'HASA '+(i+23),b.tipo_fluido||'—',fmt(b.volumen),b.densidad==null?'—':fmt(b.densidad),b.lgs==null?'—':fmt(b.lgs)];const cells=[...row.children];let ci=0;for(const idx of [0,1,2,3,4,5,6,7,8,9]){const el=cells[idx];if(!el)continue;el.textContent=vals[ci];if(ci===1||ci===6)paintFluid(el,vals[ci]);if(ci===0||ci===5)el.classList.add('pile-name');if(ci===2||ci===7)el.classList.add('pile-num');ci++}}
+calcSummary()}
+function calcSummary(){let heavy=0,light=0,diesel=0,water=0,tron=0,brine=0;for(const t of tanks){const f=String(t.tipo_fluido||'').trim().toUpperCase(),v=Number(t.volumen)||0,d=Number(t.densidad);if(['OBM','OBM EQUIPOS','OMB DESPACHO','OBM DESPACHO'].includes(f)){if(t.densidad!==null&&t.densidad!==''&&d>=1400)heavy+=v;else light+=v}else if(f.includes('DIESEL'))diesel+=v;else if(f==='AGUA')water+=v;else if(f==='TRON')tron+=v;else if(f==='SALMUERA')brine+=v}
+const vals=[heavy,diesel,light,water,tron,brine,heavy+light+tron,diesel+water+brine];const rows=[...$('reportBody').querySelectorAll('tr')];[11,12,13,14,15,16,17,18].forEach((r,i)=>{const target=rows[r]?.querySelector('input[readonly]');if(target)target.value=fmt(vals[i])});
+const silo= ['silo_1','silo_2','silo_3'].reduce((s,k)=>s+(Number(document.querySelector('[data-save="'+k+'"]')?.value)||0),0);const total=rows[23]?.querySelector('input[readonly]');if(total)total.value=fmt(silo)}
+async function refreshTanks(){const {data,error}=await db.from('piletas').select('id,nombre,volumen,tipo_fluido,densidad,lgs').order('id');if(error){setStatus('Error piletas: '+error.message);return}renderTanks(data||[]);setStatus('Piletas sincronizadas · '+new Date().toLocaleTimeString('es-AR'))}
+$('reportDate').value=today();$('reportDate').addEventListener('change',async()=>{clearTimeout(timer);timer=null;await loadReport();await refreshTanks()});
+$('backBtn').onclick=()=>location.href='./';$('refreshBtn').onclick=refreshTanks;
+$('pdfBtn').onclick=()=>{document.querySelectorAll('.date-print').forEach(e=>e.value=activeDate.split('-').reverse().join('/'));window.print()};
+function exportExcel(){const clone=$('reportTable').cloneNode(true);clone.querySelectorAll('input,textarea').forEach(el=>{const s=document.createElement('span');s.textContent=el.value||'';el.replaceWith(s)});const blob=new Blob(['\ufeff<html><head><meta charset="utf-8"></head><body>'+clone.outerHTML+'</body></html>'],{type:'application/vnd.ms-excel;charset=utf-8'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='LMP-Reporte-20hs-'+activeDate+'.xls';a.click();URL.revokeObjectURL(u)}
+$('excelBtn').onclick=exportExcel;
+build();
+async function init(){await Promise.all([loadReport(),refreshTanks()]);setInterval(refreshTanks,15000)}init();
 </script></body></html>
