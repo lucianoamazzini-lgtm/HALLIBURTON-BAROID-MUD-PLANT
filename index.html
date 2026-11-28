@@ -418,55 +418,38 @@ async function exportReportExcel(){
  btn.disabled=true;btn.textContent='Completando Excel...';
  try{
   if(!window.ExcelJS)throw new Error('No se pudo cargar ExcelJS. Revisá la conexión a internet.');
-  const response=await fetch('./template_reporte_unico.xlsx?'+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw new Error('No se encontró la plantilla Excel original en el repositorio.');
+  const response=await fetch('./reporte_20hs_template.xlsx?'+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('No se encontró la planilla original en el repositorio.');
   const wb=new ExcelJS.Workbook();
   await wb.xlsx.load(await response.arrayBuffer());
-  const ws=wb.getWorksheet('Reporte 27-11 ')||wb.worksheets[0];
-  if(!ws)throw new Error('La plantilla no contiene la hoja de reporte.');
-  wb.calcProperties={...(wb.calcProperties||{}),fullCalcOnLoad:true,forceFullCalc:true,calcMode:'auto'};
+  const ws=wb.getWorksheet('Reporte 27-11 ')||wb.worksheets.find(s=>s.name.startsWith('Reporte'))||wb.worksheets[0];
+  if(!ws)throw new Error('La planilla no contiene una hoja de reporte.');
   const turn=getTurnData();
+  // Se completan únicamente las celdas de datos. No se modifican formatos,
+  // fórmulas, combinaciones, imágenes, hojas ni estructura de la planilla.
   ws.getCell('B7').value=new Date();
-  ws.getCell('B7').numFmt='dd/mm/yyyy';
   ws.getCell('D6').value=turn.company||'';
   ws.getCell('D7').value=turn.supervisor||'';
-  // Nombres y mediciones de las 42 piletas: 1-22 a la izquierda, 23-42 a la derecha.
   for(let id=1;id<=42;id++){
    const t=tanks.find(x=>Number(x.id)===id)||{};
    const row=id<=22?10+id:11+(id-23);
    const cols=id<=22?{name:'A',fluid:'B',volume:'C',density:'D',lgs:'E'}:{name:'G',fluid:'H',volume:'J',density:'K',lgs:'L'};
-   ws.getCell(cols.name+row).value=t.nombre||('HASA '+id);
-   ws.getCell(cols.fluid+row).value=t.tipo_fluido||'';
-   ws.getCell(cols.volume+row).value=Number(t.volumen)||0;
+   ws.getCell(cols.name+row).value=t.nombre??'';
+   ws.getCell(cols.fluid+row).value=t.tipo_fluido??'';
+   ws.getCell(cols.volume+row).value=t.volumen==null||t.volumen===''?null:Number(t.volumen);
    ws.getCell(cols.density+row).value=t.densidad==null||t.densidad===''?null:Number(t.densidad);
    ws.getCell(cols.lgs+row).value=t.lgs==null||t.lgs===''?null:Number(t.lgs);
   }
-  // Los silos se actualizan desde los valores actuales de la aplicación.
-  [0,1,2].forEach(i=>{ws.getCell('B'+(41+i)).value=Number($('silo'+i)?.value)||0});
-  // Solo el bloque de comentarios queda habilitado para edición.
-  for(let row=1;row<=46;row++){
-   for(let col=1;col<=13;col++){
-    const cell=ws.getCell(row,col);
-    if(cell.type!==ExcelJS.ValueType.Merge)cell.protection={locked:true};
-   }
-  }
-  for(let row=39;row<=46;row++)for(let col=5;col<=13;col++){
-   const cell=ws.getCell(row,col);
-   if(cell.type!==ExcelJS.ValueType.Merge)cell.protection={locked:false};
-  }
-  // Los operadores y los datos históricos del pie no forman parte del reporte actual.
-  ['E5','H5','H6','H7','H8','K5','K6','K7','K8','A45'].forEach(ref=>{ws.getCell(ref).value=null});
-  await ws.protect('',{selectLockedCells:true,selectUnlockedCells:true,formatCells:false,formatColumns:false,formatRows:false,insertColumns:false,insertRows:false,deleteColumns:false,deleteRows:false,sort:false,autoFilter:false,pivotTables:false});
+  [0,1,2].forEach(i=>{const v=$('silo'+i)?.value;ws.getCell('B'+(41+i)).value=v==null||v===''?null:Number(v)});
   const buffer=await wb.xlsx.writeBuffer();
   const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='LMP-YPF-LOMA CAMPANA-REPORTE 20 HS act (version 2).xlsx';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
-  setStatus('Reporte Excel descargado','Se completó la plantilla con los datos actuales. Solo queda editable el comentario operativo.');
+  setStatus('Reporte Excel descargado','Se completaron automáticamente los datos en la planilla, sin modificar su diseño ni sus fórmulas.');
  }catch(e){console.error('Excel export error:',e);setStatus('No se pudo generar el Excel',e.message||String(e));alert('No se pudo generar el Excel: '+(e.message||e))}
  finally{btn.disabled=false;btn.textContent=oldText}
 }
-
 
 ['companyInput','supervisorInput',...Array.from({length:12},(_,i)=>'operator'+(i+1))].forEach(id=>$(id).addEventListener('change',handleTurnSelectChange));
 $('saveBtn').addEventListener('click',async()=>{clearTimeout(saveTimer);saveTimer=null;saveLocal();await saveRemote();hasUnsavedEdits=false});$('printBtn').addEventListener('click',()=>{updatePrintDate();window.print()});$('csvBtn').addEventListener('click',()=>{const rows=[['Pileta','Volumen (m3)','Tipo de fluido','Densidad (g/l)','LGS (%)','Observaciones'],...tanks.map(t=>[t.nombre,t.volumen,t.tipo_fluido,t.densidad??'',t.lgs??'',t.observaciones])];const csv='\uFEFF'+rows.map(row=>row.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='parte-mud-plant.csv';a.click();URL.revokeObjectURL(url)});
