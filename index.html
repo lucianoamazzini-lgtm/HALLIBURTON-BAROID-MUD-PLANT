@@ -450,8 +450,10 @@ async function exportReportExcel(){
   let grandTotal=0;
   tanks.forEach(t=>{
    const v=Math.max(0,Number(t.volumen)||0);
-   fluidSums[t.tipo_fluido]=(fluidSums[t.tipo_fluido]||0)+v;
-   grandTotal+=v;
+   if(FLUIDS.includes(t.tipo_fluido)){
+    fluidSums[t.tipo_fluido]=(fluidSums[t.tipo_fluido]||0)+v;
+    grandTotal+=v;
+   }
   });
   FLUIDS.forEach((fluid,i)=>{
    const row=34+i;
