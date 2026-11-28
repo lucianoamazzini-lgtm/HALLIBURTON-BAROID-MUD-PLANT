@@ -467,9 +467,9 @@ async async function exportReportExcel(){
   // Silos de la web; el bloque se desplazó 9 filas por la ampliación del resumen.
   [0,1,2].forEach(i=>{
    const v=$('silo'+i)?.value;
-   ws.getCell('B'+(50+i)).value=v==null||v===''?null:Number(v);
+   ws.getCell('B'+(49+i)).value=v==null||v===''?null:Number(v);
   });
-  ws.getCell('B53').value=[0,1,2].reduce((sum,i)=>sum+Math.max(0,Number($('silo'+i)?.value)||0),0);
+  ws.getCell('B52').value=[0,1,2].reduce((sum,i)=>sum+Math.max(0,Number($('silo'+i)?.value)||0),0);
 
   const buffer=await wb.xlsx.writeBuffer();
   const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
