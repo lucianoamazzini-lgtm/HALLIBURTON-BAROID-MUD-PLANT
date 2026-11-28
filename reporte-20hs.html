@@ -38,7 +38,7 @@ const URL='https://yvvyjvbagkvragrogmgu.supabase.co',KEY='sb_publishable_Tqssdb9
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let activeDate='',timer=null,loading=false,tanks=[];
 const field=(key,val='',cls='')=>'<input data-save="'+key+'" value="'+esc(val)+'" class="'+cls+'">';
-const ro=(val,cls='')=>'<input readonly value="'+esc(val)+'" class="'+cls+'">';
+const ro=(val,cls='',id='')=>'<input readonly id="'+id+'" value="'+esc(val)+'" class="'+cls+'">';
 const cell=(content,span=1,cls='',attrs='')=>'<td colspan="'+span+'" class="'+cls+'" '+attrs+'>'+content+'</td>';
 const tr=(...cells)=>'<tr>'+cells.join('')+'</tr>';
 function build(){let h='';
@@ -54,16 +54,16 @@ cell(ro('HASA '+left,'pile-name'),1,'pile-row'),cell(ro('—','fluid'),1,'pile-r
 cell(ro('HASA '+right,'pile-name'),1,'pile-row'),cell(ro('—','fluid'),2,'pile-row'),cell(ro('0','pile-num'),1,'pile-row'),cell(ro('—'),1,'pile-row'),cell(ro('—'),2,'pile-row')
 )}
 h+=tr(cell('Control de sólidos',13,'red-head'));
-h+=tr(cell('Vol OBM pesado',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Vol Diesel',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Vol inicial (m³)',1,'solid-label'),cell(field('sol_vol_ini'),1),cell('Volumen descartado',1,'solid-label'),cell(field('sol_vol_desc'),1),cell('Den inicial (g/l)',1,'solid-label'),cell(field('sol_den_ini'),1),cell('LGS inicial (%)',2,'solid-label'),cell(field('sol_lgs_ini'),1));
-h+=tr(cell('Vol OBM liviano',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Vol Agua',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Vol final (m³)',1,'solid-label'),cell(field('sol_vol_fin'),1),cell('Den final (g/l)',1,'solid-label'),cell(field('sol_den_fin'),1),cell('',1),cell('',1),cell('LGS final (%)',2,'solid-label'),cell(field('sol_lgs_fin'),1));
-h+=tr(cell('Vol Tron',1,'summary-label'),cell(ro('0','summary-value'),1),cell('',2),cell('',9));
-h+=tr(cell('Vol Salmuera',1,'summary-label'),cell(ro('0','summary-value'),1),cell('',11));
-h+=tr(cell('Vol Total OBM',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Vol total Auxiliar',1,'summary-label'),cell(ro('0','summary-value'),1),cell('Comentarios operativos',9,'comment-head'));
+h+=tr(cell('Vol OBM pesado',1,'summary-label'),cell(ro('0','summary-value','sumHeavy'),1),cell('Vol Diesel',1,'summary-label'),cell(ro('0','summary-value','sumDiesel'),1),cell('Vol inicial (m³)',1,'solid-label'),cell(field('sol_vol_ini'),1),cell('Volumen descartado',1,'solid-label'),cell(field('sol_vol_desc'),1),cell('Den inicial (g/l)',1,'solid-label'),cell(field('sol_den_ini'),1),cell('LGS inicial (%)',2,'solid-label'),cell(field('sol_lgs_ini'),1));
+h+=tr(cell('Vol OBM liviano',1,'summary-label'),cell(ro('0','summary-value','sumLight'),1),cell('Vol Agua',1,'summary-label'),cell(ro('0','summary-value','sumWater'),1),cell('Vol final (m³)',1,'solid-label'),cell(field('sol_vol_fin'),1),cell('Den final (g/l)',1,'solid-label'),cell(field('sol_den_fin'),1),cell('',1),cell('',1),cell('LGS final (%)',2,'solid-label'),cell(field('sol_lgs_fin'),1));
+h+=tr(cell('Vol Tron',1,'summary-label'),cell(ro('0','summary-value','sumTron'),1),cell('',2),cell('',9));
+h+=tr(cell('Vol Salmuera',1,'summary-label'),cell(ro('0','summary-value','sumBrine'),1),cell('',11));
+h+=tr(cell('Vol Total OBM',1,'summary-label'),cell(ro('0','summary-value','sumOBM'),1),cell('Vol total Auxiliar',1,'summary-label'),cell(ro('0','summary-value','sumAux'),1),cell('Comentarios operativos',9,'comment-head'));
 h+=tr(cell('Silos',2,'red-head'),cell('Equipos',2,'red-head'),cell(field('comentarios'),9,'comment-box','rowspan="8"'));
 h+=tr(cell('Equipo',1,'label'),cell('Barita disponible (tn)',1,'label'),cell('Equipo',1,'label'),cell('Operación (h)',1,'label'));
 ['Silo 1','Silo 2','Silo 3'].forEach((s,i)=>{const names=['Zaranda 1 King Cobra','Zaranda 2 King Cobra','Decanter 1 HS3400'];h+=tr(cell(s),cell(field('silo_'+(i+1))),cell(names[i],'1','equip-name'),cell(field('horas_'+(i+1))))});
-h+=tr(cell('Total',1,'label'),cell(ro('0','summary-value'),1),cell('Decanter 2 HS3400',1,'equip-name'),cell(field('horas_4')));
-h+=tr(cell('IP Andrea Oliva',4,'ip-cell','rowspan="2"'));
+h+=tr(cell('Total',1,'label'),cell(ro('0','summary-value','sumSilos'),1),cell('Decanter 2 HS3400',1,'equip-name'),cell(field('horas_4')));
+h+=tr(cell('IP',1,'label'),cell(field('ip','Andrea Oliva'),3,'ip-cell','rowspan="2"'));
 h+=tr();
 $('reportBody').innerHTML=h;
 document.querySelectorAll('[data-save]').forEach(el=>{el.addEventListener('input',queueSave);el.addEventListener('change',queueSave)});
@@ -80,8 +80,7 @@ function paintFluid(el,fluid){el.className='pile-fluid';const c=String(fluid||''
 function renderTanks(rows){tanks=rows||[];const trs=[...$('reportBody').querySelectorAll('tr')];const base=7;for(let i=0;i<22;i++){const row=trs[base+i];const a=tanks.find(t=>Number(t.id)===i+1)||{},b=tanks.find(t=>Number(t.id)===i+23)||{};const vals=[a.nombre||'HASA '+(i+1),a.tipo_fluido||'—',fmt(a.volumen),a.densidad==null?'—':fmt(a.densidad),a.lgs==null?'—':fmt(a.lgs),b.nombre||'HASA '+(i+23),b.tipo_fluido||'—',fmt(b.volumen),b.densidad==null?'—':fmt(b.densidad),b.lgs==null?'—':fmt(b.lgs)];const cells=[...row.children];let ci=0;for(const idx of [0,1,2,3,4,5,6,7,8,9]){const el=cells[idx];if(!el)continue;el.textContent=vals[ci];if(ci===1||ci===6)paintFluid(el,vals[ci]);if(ci===0||ci===5)el.classList.add('pile-name');if(ci===2||ci===7)el.classList.add('pile-num');ci++}}
 calcSummary()}
 function calcSummary(){let heavy=0,light=0,diesel=0,water=0,tron=0,brine=0;for(const t of tanks){const f=String(t.tipo_fluido||'').trim().toUpperCase(),v=Number(t.volumen)||0,d=Number(t.densidad);if(['OBM','OBM EQUIPOS','OMB DESPACHO','OBM DESPACHO'].includes(f)){if(t.densidad!==null&&t.densidad!==''&&d>=1400)heavy+=v;else light+=v}else if(f.includes('DIESEL'))diesel+=v;else if(f==='AGUA')water+=v;else if(f==='TRON')tron+=v;else if(f==='SALMUERA')brine+=v}
-const vals=[heavy,diesel,light,water,tron,brine,heavy+light+tron,diesel+water+brine];const rows=[...$('reportBody').querySelectorAll('tr')];[11,12,13,14,15,16,17,18].forEach((r,i)=>{const target=rows[r]?.querySelector('input[readonly]');if(target)target.value=fmt(vals[i])});
-const silo= ['silo_1','silo_2','silo_3'].reduce((s,k)=>s+(Number(document.querySelector('[data-save="'+k+'"]')?.value)||0),0);const total=rows[23]?.querySelector('input[readonly]');if(total)total.value=fmt(silo)}
+const vals={sumHeavy:heavy,sumDiesel:diesel,sumLight:light,sumWater:water,sumTron:tron,sumBrine:brine,sumOBM:heavy+light+tron,sumAux:diesel+water+brine};Object.entries(vals).forEach(([id,v])=>{if($(id))$(id).value=fmt(v)});const silo=['silo_1','silo_2','silo_3'].reduce((s,k)=>s+(Number(document.querySelector('[data-save="'+k+'"]')?.value)||0),0);if($('sumSilos'))$('sumSilos').value=fmt(silo)}
 async function refreshTanks(){const {data,error}=await db.from('piletas').select('id,nombre,volumen,tipo_fluido,densidad,lgs').order('id');if(error){setStatus('Error piletas: '+error.message);return}renderTanks(data||[]);setStatus('Piletas sincronizadas · '+new Date().toLocaleTimeString('es-AR'))}
 $('reportDate').value=today();$('reportDate').addEventListener('change',async()=>{clearTimeout(timer);timer=null;await loadReport();await refreshTanks()});
 $('backBtn').onclick=()=>location.href='./';$('refreshBtn').onclick=refreshTanks;
