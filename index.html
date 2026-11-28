@@ -19,7 +19,7 @@ main{padding:14px;max-width:1800px;margin:auto}.statusbar{display:flex;gap:10px;
 .turn-data-grid{display:grid;grid-template-columns:minmax(170px,.82fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding:8px 12px!important}
 .turn-data-grid .turn-meta{display:grid;grid-column:auto;grid-template-columns:1fr;gap:6px}
 .turn-data-grid .operator-group{display:grid;grid-template-columns:1fr;gap:3px;min-width:0}
-.turn-data-grid .turn-field{display:grid;grid-template-columns:105px minmax(0,1fr);gap:6px;align-items:center;min-width:0}
+.turn-data-grid .turn-field{display:grid;grid-template-columns:105px minmax(0,1fr) auto;gap:6px;align-items:center;min-width:0}
 .turn-data-grid label{display:block;font-size:10px;font-weight:750;color:#333;margin:0;white-space:nowrap;text-transform:uppercase}
 .turn-data-grid input{min-width:0;height:25px;padding:3px 6px;font-size:12px;border-radius:2px}
 @media(max-width:1050px){.turn-data-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.turn-data-grid .turn-meta{grid-column:1/-1;grid-template-columns:1fr 1fr}}
@@ -333,8 +333,8 @@ button{transition:filter .15s ease}
  <section class="panel turn-data-panel">
   <div class="panel-content turn-data-grid">
    <div class="turn-meta">
-    <div class="turn-field"><label for="companyInput">Company Man:</label><select id="companyInput"></select></div>
-    <div class="turn-field"><label for="supervisorInput">LMP Supervisor:</label><select id="supervisorInput"></select></div>
+    <div class="turn-field"><label for="companyInput">Company Man:</label><select id="companyInput"></select><button type="button" id="editCompanyBtn" class="small-edit-btn">✎ Editar</button></div>
+    <div class="turn-field"><label for="supervisorInput">LMP Supervisor:</label><select id="supervisorInput"></select><button type="button" id="editSupervisorBtn" class="small-edit-btn">✎ Editar</button></div>
    </div>
 <div class="operator-edit-bar"><span>Operadores</span><button type="button" id="editOperatorsBtn" class="small-edit-btn">✎ Editar nombres</button></div><div class="operator-group"><div class="turn-field"><label for="operator1">Operador 1:</label><select id="operator1"></select></div><div class="turn-field"><label for="operator2">Operador 2:</label><select id="operator2"></select></div><div class="turn-field"><label for="operator3">Operador 3:</label><select id="operator3"></select></div><div class="turn-field"><label for="operator4">Operador 4:</label><select id="operator4"></select></div></div><div class="operator-group"><div class="turn-field"><label for="operator5">Operador 5:</label><select id="operator5"></select></div><div class="turn-field"><label for="operator6">Operador 6:</label><select id="operator6"></select></div><div class="turn-field"><label for="operator7">Operador 7:</label><select id="operator7"></select></div><div class="turn-field"><label for="operator8">Operador 8:</label><select id="operator8"></select></div></div><div class="operator-group"><div class="turn-field"><label for="operator9">Operador 9:</label><select id="operator9"></select></div><div class="turn-field"><label for="operator10">Operador 10:</label><select id="operator10"></select></div><div class="turn-field"><label for="operator11">Operador 11:</label><select id="operator11"></select></div><div class="turn-field"><label for="operator12">Operador 12:</label><select id="operator12"></select></div></div>
  </section>
@@ -404,6 +404,17 @@ function addSelectOption(select,value){const v=String(value||'').trim();if(!v)re
 function populateTurnSelect(select,list){select.innerHTML='';const blank=document.createElement('option');blank.value='';blank.textContent='— Seleccionar —';select.appendChild(blank);list.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o)});const other=document.createElement('option');other.value='__other__';other.textContent='＋ Otro…';select.appendChild(other)}
 function initTurnSelects(){try{const saved=JSON.parse(localStorage.getItem('mudPlantTurnLists')||'{}');for(const k of Object.keys(turnLists)){if(Array.isArray(saved[k]))turnLists[k]=[...new Set([...turnLists[k],...saved[k].map(v=>String(v).trim()).filter(Boolean)])]}}catch(e){}populateTurnSelect($('companyInput'),turnLists.company);populateTurnSelect($('supervisorInput'),turnLists.supervisor);for(let i=1;i<=12;i++)populateTurnSelect($('operator'+i),turnLists.operators)}
 function persistTurnLists(){try{localStorage.setItem('mudPlantTurnLists',JSON.stringify(turnLists))}catch(e){console.warn('No se pudieron guardar las listas de personal',e)}}
+function editTurnNames(key,label,selectId){
+ const current=[...turnLists[key]];
+ const entered=prompt('Editá los nombres disponibles para '+label+'. Escribí un nombre por línea:',current.join('\n'));
+ if(entered===null)return;
+ const names=[...new Set(entered.split(/\r?\n/).map(v=>v.trim()).filter(Boolean))];
+ if(!names.length){alert('Debe quedar al menos un nombre en la lista.');return}
+ const el=$(selectId),keep=el.value;
+ turnLists[key]=names;populateTurnSelect(el,turnLists[key]);
+ if(keep&&names.includes(keep))el.value=keep;
+ persistTurnLists();saveLocal();
+}
 function editOperatorNames(){
  const current=[...turnLists.operators];
  const entered=prompt('Editá los nombres disponibles para los operadores. Escribí un nombre por línea:',current.join('\n'));
@@ -523,7 +534,7 @@ async function exportReportExcel(){
 }
 
 ['companyInput','supervisorInput',...Array.from({length:12},(_,i)=>'operator'+(i+1))].forEach(id=>$(id).addEventListener('change',handleTurnSelectChange));
-$('editOperatorsBtn').addEventListener('click',editOperatorNames);
+$('editOperatorsBtn').addEventListener('click',editOperatorNames);$('editCompanyBtn').addEventListener('click',()=>editTurnNames('company','Company Man','companyInput'));$('editSupervisorBtn').addEventListener('click',()=>editTurnNames('supervisor','LMP Supervisor','supervisorInput'));
 $('reportBtn').addEventListener('click',exportReportExcel);$('saveBtn').addEventListener('click',async()=>{clearTimeout(saveTimer);saveTimer=null;saveLocal();await saveRemote();hasUnsavedEdits=false});$('printBtn').addEventListener('click',()=>{updatePrintDate();window.print()});$('csvBtn').addEventListener('click',()=>{const rows=[['Pileta','Volumen (m3)','Tipo de fluido','Densidad (g/l)','LGS (%)','Observaciones'],...tanks.map(t=>[t.nombre,t.volumen,t.tipo_fluido,t.densidad??'',t.lgs??'',t.observaciones])];const csv='\uFEFF'+rows.map(row=>row.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='parte-mud-plant.csv';a.click();URL.revokeObjectURL(url)});
 [0,1,2].forEach(i=>$('silo'+i).addEventListener('input',()=>{renderTotals();saveLocal();hasUnsavedEdits=true;queueRemoteSave()}));['generalObs'].forEach(id=>$(id).addEventListener('input',saveLocal));
 async function init(){initTurnSelects();loadLocal();makeTables();renderTotals();if(!window.supabase||!window.supabase.createClient){setStatus('Biblioteca no disponible','No se cargó Supabase. Revisá la conexión a internet y recargá la página.');return}try{supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);await loadRemote();DEFAULT_TURN_LISTS.operators.forEach((name,i)=>{const el=$('operator'+(i+1));if(el){addSelectOption(el,name);el.value=name}});$('operator12').value='';saveLocal();setInterval(refreshRemote,30000)}catch(e){console.error(e);setStatus('Error de inicialización','No se pudo iniciar la conexión con Supabase.')}}
