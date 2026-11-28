@@ -27,15 +27,6 @@ main{padding:14px;max-width:1800px;margin:auto}.statusbar{display:flex;gap:10px;
 .turn-data-grid label{display:block;font-size:10px;font-weight:750;color:#333;margin:0;white-space:nowrap;text-transform:uppercase}
 
 .turn-data-grid input{min-width:0;height:25px;padding:3px 6px;font-size:12px;border-radius:2px}
-.turn-data-grid select{-webkit-appearance:none!important;appearance:none!important;background-image:none!important;padding-right:6px!important}
-.turn-data-grid select::-ms-expand{display:none}
-.turn-data-grid select:disabled{opacity:1!important;color:#242424!important;background:#fff!important;cursor:default!important;-webkit-text-fill-color:#242424!important}
-
-
-/* Menú discreto para reemplazar nombres de personal */
-.personnel-context-menu{position:fixed;z-index:99999;display:none;background:#fff;border:1px solid #c8c8c8;box-shadow:0 3px 12px #0002;padding:3px;min-width:145px;border-radius:3px}
-.personnel-context-menu button{display:block;width:100%;border:0;background:#fff;text-align:left;padding:7px 9px;font-size:12px;font-weight:500}
-.personnel-context-menu button:hover{background:#f1f1f1;filter:none}
 @media(max-width:1250px){.turn-data-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.turn-data-grid .turn-meta{grid-column:1/-1;grid-row:auto;grid-template-columns:1fr 1fr}.turn-data-grid .operator-field{grid-column:auto!important;grid-row:auto!important}}
 @media(max-width:600px){.turn-data-grid{grid-template-columns:1fr}.turn-data-grid .turn-meta{grid-template-columns:1fr}.turn-data-grid .turn-field{grid-template-columns:100px minmax(0,1fr)}}
 .tanks{display:block;width:100%;overflow-x:auto}.tank-table h3{margin:0;padding:10px;background:#252525;border-left:5px solid var(--red);color:#fff;font-size:15px}
@@ -422,7 +413,7 @@ const DEFAULT_TURN_LISTS={
 };
 let turnLists=JSON.parse(JSON.stringify(DEFAULT_TURN_LISTS));
 function addSelectOption(select,value){const v=String(value||'').trim();if(!v)return;if(!Array.from(select.options).some(o=>o.value===v)){const opt=document.createElement('option');opt.value=v;opt.textContent=v;select.insertBefore(opt,select.querySelector('option[value="__other__"]'))}}
-function populateTurnSelect(select,list){const current=select.value;select.innerHTML='';const value=document.createElement('option');value.value='';value.textContent='';select.appendChild(value);list.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o)});select.value=list.includes(current)?current:'';select.disabled=true;select.title='Para reemplazar el nombre, hacé clic derecho'}
+function populateTurnSelect(select,list){select.innerHTML='';const blank=document.createElement('option');blank.value='';blank.textContent='— Seleccionar —';select.appendChild(blank);list.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o)})}
 function initTurnSelects(){try{const saved=JSON.parse(localStorage.getItem('mudPlantTurnLists')||'{}');for(const k of Object.keys(turnLists)){if(Array.isArray(saved[k]))turnLists[k]=[...new Set([...turnLists[k],...saved[k].map(v=>String(v).trim()).filter(Boolean)])]}}catch(e){}populateTurnSelect($('companyInput'),turnLists.company);populateTurnSelect($('supervisorInput'),turnLists.supervisor);for(let i=1;i<=12;i++)populateTurnSelect($('operator'+i),turnLists.operators)}
 function persistTurnLists(){try{localStorage.setItem('mudPlantTurnLists',JSON.stringify(turnLists))}catch(e){console.warn('No se pudieron guardar las listas de personal',e)}}
 function handleTurnSelectChange(e){const el=e.target;if(el.value==='__other__'){const entered=prompt('Ingresá el nombre nuevo:');if(entered&&entered.trim()){const value=entered.trim();const key=el.id==='companyInput'?'company':el.id==='supervisorInput'?'supervisor':'operators';if(!turnLists[key].includes(value))turnLists[key].push(value);if(key==='operators'){for(let i=1;i<=12;i++)addSelectOption($('operator'+i),value)}else addSelectOption(el,value);el.value=value;persistTurnLists()}else el.value=''}saveLocal()}
@@ -525,52 +516,6 @@ async function exportReportExcel(){
  }catch(e){console.error('Excel export error:',e);setStatus('No se pudo generar el Excel',e.message||String(e));alert('No se pudo generar el Excel: '+(e.message||e))}
  finally{btn.disabled=false;btn.textContent=oldText}
 }
-
-
-/* Reemplazo discreto: clic derecho sobre el desplegable del personal */
-const personnelMenu=document.createElement('div');
-personnelMenu.className='personnel-context-menu';
-personnelMenu.innerHTML='<button type="button">Reemplazar nombre…</button>';
-document.body.appendChild(personnelMenu);
-let personnelTarget=null;
-function hidePersonnelMenu(){personnelMenu.style.display='none';personnelTarget=null}
-personnelMenu.querySelector('button').addEventListener('click',()=>{
- const el=personnelTarget;
- if(!el)return;
- const oldName=el.value;
- if(!oldName){hidePersonnelMenu();return}
- const key=el.id==='companyInput'?'company':el.id==='supervisorInput'?'supervisor':'operators';
- const entered=prompt('Reemplazar "'+oldName+'" por:',oldName);
- if(entered&&entered.trim()){
-  const newName=entered.trim();
-  if(newName!==oldName){
-   const list=turnLists[key],index=list.indexOf(oldName);
-   if(index>=0)list[index]=newName;else if(!list.includes(newName))list.push(newName);
-   const ids=key==='company'?['companyInput']:key==='supervisor'?['supervisorInput']:Array.from({length:12},(_,i)=>'operator'+(i+1));
-   ids.forEach(id=>{
-    const select=$(id),wasSelected=select.value===oldName;
-    Array.from(select.options).forEach(option=>{if(option.value===oldName){option.value=newName;option.textContent=newName}});
-    if(wasSelected)select.value=newName;
-   });
-   persistTurnLists();saveLocal();
-  }
- }
- hidePersonnelMenu();
-});
-['companyInput','supervisorInput',...Array.from({length:12},(_,i)=>'operator'+(i+1))].forEach(id=>{
- const el=$(id);
- el.addEventListener('contextmenu',e=>{
-  e.preventDefault();
-  if(!el.value)return;
-  personnelTarget=el;
-  personnelMenu.style.left=Math.min(e.clientX,window.innerWidth-165)+'px';
-  personnelMenu.style.top=Math.min(e.clientY,window.innerHeight-45)+'px';
-  personnelMenu.style.display='block';
- });
-});
-document.addEventListener('click',e=>{if(!personnelMenu.contains(e.target))hidePersonnelMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePersonnelMenu()});
-window.addEventListener('scroll',hidePersonnelMenu,true);
 
 ['companyInput','supervisorInput',...Array.from({length:12},(_,i)=>'operator'+(i+1))].forEach(id=>$(id).addEventListener('change',handleTurnSelectChange));
 
