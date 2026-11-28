@@ -34,7 +34,7 @@ input,textarea{width:100%;border:0;background:transparent;color:#111;font:inheri
 <main><div class="status"><span id="status">Conectando…</span><span>Fecha del reporte: <input id="reportDate" type="date" style="width:125px"></span></div>
 <div class="sheet"><table class="excel" id="reportTable"><colgroup><col><col><col><col><col><col><col><col><col><col><col><col><col></colgroup><tbody id="reportBody"></tbody></table><div class="small-note">Las celdas de piletas se alimentan automáticamente desde Mud Plant y son de solo lectura. El resto de los campos se guarda de forma compartida.</div></div></main>
 <script>
-const URL='https://yvvyjvbagkvragrogmgu.supabase.co',KEY='sb_publishable_Tqssdb9Js9A3vYZV3xyV2A_V-1OF_vu',db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
+const SUPABASE_URL='https://yvvyjvbagkvragrogmgu.supabase.co',KEY='sb_publishable_Tqssdb9Js9A3vYZV3xyV2A_V-1OF_vu',db=window.supabase.createClient(SUPABASE_URL,KEY),$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let activeDate='',timer=null,loading=false,tanks=[];
 const field=(key,val='',cls='')=>'<input data-save="'+key+'" value="'+esc(val)+'" class="'+cls+'">';
@@ -82,11 +82,12 @@ calcSummary()}
 function calcSummary(){let heavy=0,light=0,diesel=0,water=0,tron=0,brine=0;for(const t of tanks){const f=String(t.tipo_fluido||'').trim().toUpperCase().replace(/\s+/g,' '),v=Number(t.volumen)||0,d=Number(t.densidad);const isBase=f.startsWith('BASE');if(isBase){light+=v}else if(['OBM','OBM EQUIPOS','OMB DESPACHO','OBM DESPACHO'].includes(f)){if(t.densidad!==null&&t.densidad!==''&&d>=1400)heavy+=v;else if(t.densidad!==null&&t.densidad!==''&&d<1400)light+=v}else if(f.includes('DIESEL'))diesel+=v;else if(f==='AGUA')water+=v;else if(f==='TRON')tron+=v;else if(f==='SALMUERA')brine+=v}
 const vals={sumHeavy:heavy,sumDiesel:diesel,sumLight:light,sumWater:water,sumTron:tron,sumBrine:brine,sumOBM:heavy+light+tron,sumAux:diesel+water+brine};Object.entries(vals).forEach(([id,v])=>{if($(id))$(id).value=fmt(v)});const silo=['silo_1','silo_2','silo_3'].reduce((s,k)=>s+(Number(document.querySelector('[data-save="'+k+'"]')?.value)||0),0);if($('sumSilos'))$('sumSilos').value=fmt(silo)}
 async function refreshTanks(){const {data,error}=await db.from('piletas').select('id,nombre,volumen,tipo_fluido,densidad,lgs').order('id');if(error){setStatus('Error piletas: '+error.message);return}renderTanks(data||[]);setStatus('Piletas sincronizadas · '+new Date().toLocaleTimeString('es-AR'))}
-$('reportDate').value=today();$('reportDate').addEventListener('change',async()=>{clearTimeout(timer);timer=null;await loadReport();await refreshTanks()});
+$('reportDate').addEventListener('change',async()=>{clearTimeout(timer);timer=null;await loadReport();await refreshTanks()});
 $('backBtn').onclick=()=>location.href='./';$('refreshBtn').onclick=refreshTanks;
 $('pdfBtn').onclick=()=>{document.querySelectorAll('.date-print').forEach(e=>e.value=activeDate.split('-').reverse().join('/'));window.print()};
 function exportExcel(){const clone=$('reportTable').cloneNode(true);clone.querySelectorAll('input,textarea').forEach(el=>{const s=document.createElement('span');s.textContent=el.value||'';el.replaceWith(s)});const blob=new Blob(['\ufeff<html><head><meta charset="utf-8"></head><body>'+clone.outerHTML+'</body></html>'],{type:'application/vnd.ms-excel;charset=utf-8'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='LMP-Reporte-20hs-'+activeDate+'.xls';a.click();URL.revokeObjectURL(u)}
 $('excelBtn').onclick=exportExcel;
-build();
-async function init(){await Promise.all([loadReport(),refreshTanks()]);setInterval(refreshTanks,15000)}init();
+window.addEventListener('error',e=>{const status=document.getElementById('status');if(status)status.textContent='Error de la página: '+(e.message||'revisar conexión')});
+async function init(){try{if(!window.supabase||!window.supabase.createClient)throw new Error('No se pudo cargar la biblioteca de conexión');build();$('reportDate').value=today();await Promise.all([loadReport(),refreshTanks()]);setInterval(refreshTanks,15000)}catch(e){console.error(e);setStatus('No se pudo cargar el reporte: '+(e.message||e))}}
+init();
 </script></body></html>
