@@ -457,12 +457,12 @@ async function exportReportExcel(){
    }else for(const col of ['G','H','J','K','L'])put(col+row,'','FFFFFF',false,'center',8);
    ws.getRow(row).height=17;
   }
-  let heavy=0,light=0,diesel=0,water=0,tron=0,brine=0;
-  for(const t of tanks){const f=String(t.tipo_fluido||'').trim().toUpperCase().replace(/\s+/g,' '),v=Number(t.volumen)||0,d=Number(t.densidad);if(f.startsWith('BASE'))light+=v;else if(['OBM','OBM EQUIPOS','OMB DESPACHO','OBM DESPACHO'].includes(f)){if(t.densidad!==null&&t.densidad!==''&&Number.isFinite(d)&&d>=1400)heavy+=v;else if(t.densidad!==null&&t.densidad!==''&&Number.isFinite(d)&&d<1400)light+=v}else if(f.includes('DIESEL'))diesel+=v;else if(f==='AGUA')water+=v;else if(f==='TRON')tron+=v;else if(f==='SALMUERA')brine+=v}
+  let heavy=0,diesel=0,water=0,tron=0,brine=0;
+  for(const t of tanks){const f=String(t.tipo_fluido||'').trim().toUpperCase().replace(/\s+/g,' '),v=Number(t.volumen)||0,d=Number(t.densidad);if(f==='OBM DESPACHO'&&t.densidad!==null&&t.densidad!==''&&Number.isFinite(d)&&d>1400)heavy+=v;else if(f.includes('DIESEL'))diesel+=v;else if(f==='AGUA')water+=v;else if(f==='TRON')tron+=v;else if(f==='SALMUERA')brine+=v}
   const fmt=n=>Math.round((Number(n)||0)*10)/10;
   ws.mergeCells('E33:M33');put('E33','CONTROL DE SÓLIDOS',red,true,'center',10,white);
-  const summaryRows=[[34,'Vol OBM pesado',heavy,'Vol Diesel',diesel],[35,'Vol OBM liviano',light,'Vol Agua',water],[36,'Vol Tron',tron,'',''],[37,'Vol Salmuera',brine,'',''],[38,'Vol Total OBM',heavy+light+tron,'Vol total Auxiliar',diesel+water+brine]];
-  for(const [r,l1,v1,l2,v2] of summaryRows){put('A'+r,l1,peach,true,'left',8);put('B'+r,fmt(v1),'FFFFFF',true);put('C'+r,l2,peach,true,'left',8);put('D'+r,l2?fmt(v2):'','FFFFFF',true)}
+  const summaryRows=[[34,'Vol OBM despacho pesado',heavy,'Vol Diesel',diesel],[35,'','', 'Vol Agua',water],[36,'Vol Tron',tron,'',''],[37,'Vol Salmuera',brine,'',''],[38,'Vol Total OBM',heavy+tron,'Vol total Auxiliar',diesel+water+brine]];
+  for(const [r,l1,v1,l2,v2] of summaryRows){put('A'+r,l1,peach,!!l1,'left',8);put('B'+r,v1===''?'':fmt(v1),'FFFFFF',true);put('C'+r,l2,peach,!!l2,'left',8);put('D'+r,l2?fmt(v2):'','FFFFFF',true)}
   const solids=[['E34','Vol inicial (m³)'],['G34','Volumen descartado'],['I34','Den inicial (g/l)'],['K34','LGS inicial (%)'],['E35','Vol final (m³)'],['G35',''],['I35','Den final (g/l)'],['K35','LGS final (%)']];
   for(const [cell,val] of solids)put(cell,val,tan,true,'center',8);
   for(const cell of ['F34','H34','J34','L34','F35','H35','J35','L35'])put(cell,'','FFFFFF',false,'center',8);
@@ -472,7 +472,7 @@ async function exportReportExcel(){
   const siloVals=[0,1,2].map(i=>Number($('silo'+i)?.value)||0);
   const equipment=['Zaranda 1 King Cobra','Zaranda 2 King Cobra','Decanter 1 HS3400','Decanter 2 HS3400'];
   for(let i=0;i<4;i++){const row=41+i;put('A'+row,i<3?'Silo '+(i+1):'Total',i===3?peach:white,i===3,'left',8);put('B'+row,i<3?siloVals[i]:siloVals.reduce((a,b)=>a+b,0),'FFFFFF',true);put('C'+row,equipment[i],peach,false,'left',8);put('D'+row,'','FFFFFF',false)}
-  ws.mergeCells('A45:D46');put('A45','IP Andrea Oliva',white,true,'left',9);
+  ws.mergeCells('A45:D46');put('A45','',white,false,'left',9);
   for(let r=1;r<=46;r++){for(let c=1;c<=13;c++){const x=ws.getCell(r,c);if(!x.border||!x.border.bottom)x.border=border}}
   ws.getCell('B7').numFmt='dd/mm/yyyy';
   ws.getCell('B34').numFmt='#,##0.0';ws.getCell('B35').numFmt='#,##0.0';ws.getCell('B36').numFmt='#,##0.0';ws.getCell('B37').numFmt='#,##0.0';ws.getCell('B38').numFmt='#,##0.0';ws.getCell('D34').numFmt='#,##0.0';ws.getCell('D35').numFmt='#,##0.0';ws.getCell('D38').numFmt='#,##0.0';
