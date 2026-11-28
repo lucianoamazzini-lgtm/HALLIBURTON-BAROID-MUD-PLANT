@@ -415,71 +415,54 @@ window.addEventListener('beforeprint',updatePrintDate);
 
 async function exportReportExcel(){
  const btn=$('reportBtn'),oldText=btn.textContent;
- btn.disabled=true;btn.textContent='Generando Excel...';
+ btn.disabled=true;btn.textContent='Completando Excel...';
  try{
-  if(!window.ExcelJS)throw new Error('No se pudo cargar el generador de Excel. Revisá la conexión a internet y reintentá.');
-  const wb=new ExcelJS.Workbook();wb.creator='Mud Plant LMP';wb.subject='Reporte operativo 20 hs';wb.title='LMP Loma Campana - Reporte 20 hs';wb.company='Mud Plant';
-  wb.calcProperties.fullCalcOnLoad=true;
-  const ws=wb.addWorksheet('Reporte 20 hs',{properties:{defaultRowHeight:18},pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,showGridLines:false},views:[{state:'frozen',ySplit:10}]});
-  ws.columns=[{width:14},{width:17},{width:13},{width:14},{width:10},{width:3},{width:14},{width:14},{width:3},{width:13},{width:14},{width:10},{width:3}];
-  const red='C00000',peach='FCE4D6',tan='EBC7B7',white='FFFFFF',gray='D9E1F2',line='777777';
-  const border={top:{style:'thin',color:{argb:'FF'+line}},left:{style:'thin',color:{argb:'FF'+line}},bottom:{style:'thin',color:{argb:'FF'+line}},right:{style:'thin',color:{argb:'FF'+line}}};
-  function styleRange(range,fillColor,bold=false,color='000000',size=9,align='center'){
-   ws.getCell(range).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+fillColor}};
-   ws.getCell(range).font={name:'Arial',size,bold,color:{argb:'FF'+color}};
-   ws.getCell(range).alignment={vertical:'middle',horizontal:align,wrapText:true};
-   ws.getCell(range).border=border;
-  }
-  function put(cell,value,fillColor='FFFFFF',bold=false,align='center',size=9,color='000000'){
-   const c=ws.getCell(cell);c.value=value;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+fillColor}};c.font={name:'Arial',size,bold,color:{argb:'FF'+color}};c.alignment={vertical:'middle',horizontal:align,wrapText:true};c.border=border;return c;
-  }
-  ws.mergeCells('A1:M4');put('A1','LMP LOMA CAMPANA · REPORTE OPERATIVO 20:00 HS',white,true,'center',18,red);ws.getRow(1).height=25;ws.getRow(2).height=18;ws.getRow(3).height=18;ws.getRow(4).height=18;
-  const turnData=getTurnData();
-  const meta=[
-   ['A5','País','B5','Argentina'],
-   ['A6','Locación','B6','LMP Loma Campana','C6','Company','D6',turnData.company],
-   ['A7','Fecha','B7',new Date(),'C7','Supervisor','D7',turnData.supervisor],
-   ['A8','Hora','B8','20 hs']
-  ];
-  for(const row of meta){for(let i=0;i<row.length;i+=2){const cell=row[i],value=row[i+1];if(!cell)continue;put(cell,value,cell[0]==='A'||cell[0]==='C'||cell[0]==='E'||cell[0]==='H'||cell[0]==='K'?tan:white,cell[0]==='A'||cell[0]==='C'||cell[0]==='E'||cell[0]==='H'||cell[0]==='K','center',8)}}
-  ws.mergeCells('A9:M9');put('A9','SEGUIMIENTO DE PILETAS',red,true,'center',10,white);
-  for(const [cell,val] of [['A10','Pileta'],['B10','Fluido'],['C10','Volumen (m³)'],['D10','Densidad (g/l)'],['E10','LGS (%)'],['G10','Pileta'],['H10','Fluido'],['J10','Volumen (m³)'],['K10','Densidad (g/l)'],['L10','LGS (%)']])put(cell,val,peach,true,'center',8);
-  ws.mergeCells('E10:F10');ws.mergeCells('H10:I10');ws.mergeCells('L10:M10');
-  function fluidColor(name){const f=String(name||'').trim().toUpperCase();if(f.startsWith('BASE'))return 'A78BFA';if(f.includes('DIESEL'))return 'FFE699';if(f==='AGUA')return 'A9D18E';if(f==='SALMUERA')return 'F4B183';if(f==='TRON')return 'C6E0B4';if(f.includes('OBM'))return 'C49A6C';if(f.includes('FONDO'))return 'D9D9D9';return 'FFFFFF'}
-  for(let i=0;i<22;i++){
-   const row=11+i,left=tanks.find(t=>Number(t.id)===i+1)||{},right=i<20?(tanks.find(t=>Number(t.id)===i+23)||{}):null;
-   ws.mergeCells('E'+row+':F'+row);ws.mergeCells('H'+row+':I'+row);ws.mergeCells('L'+row+':M'+row);
-   const leftVals=[['A',left.nombre||('HASA '+(i+1))],['B',left.tipo_fluido||'—'],['C',Number(left.volumen)||0],['D',left.densidad==null?'':Number(left.densidad)],['E',left.lgs==null?'':Number(left.lgs)]];
-   for(const [col,val] of leftVals)put(col+row,val,col==='B'?fluidColor(val):'FFFFFF',col==='A'||col==='C','center',8);
-   if(right){
-    const rightVals=[['G',right.nombre||('HASA '+(i+23))],['H',right.tipo_fluido||'—'],['J',Number(right.volumen)||0],['K',right.densidad==null?'':Number(right.densidad)],['L',right.lgs==null?'':Number(right.lgs)]];
-    for(const [col,val] of rightVals)put(col+row,val,col==='H'?fluidColor(val):'FFFFFF',col==='G'||col==='J','center',8);
-   }else for(const col of ['G','H','J','K','L'])put(col+row,'','FFFFFF',false,'center',8);
-   ws.getRow(row).height=17;
-  }
-  let heavy=0,diesel=0,water=0,tron=0,brine=0;
-  for(const t of tanks){const f=String(t.tipo_fluido||'').trim().toUpperCase().replace(/\s+/g,' '),v=Number(t.volumen)||0,d=Number(t.densidad);if(f==='OBM DESPACHO'&&t.densidad!==null&&t.densidad!==''&&Number.isFinite(d)&&d>1400)heavy+=v;else if(f.includes('DIESEL'))diesel+=v;else if(f==='AGUA')water+=v;else if(f==='TRON')tron+=v;else if(f==='SALMUERA')brine+=v}
-  const fmt=n=>Math.round((Number(n)||0)*10)/10;
-  ws.mergeCells('E33:M33');put('E33','CONTROL DE SÓLIDOS',red,true,'center',10,white);
-  const summaryRows=[[34,'Vol OBM despacho pesado',heavy,'Vol Diesel',diesel],[35,'','', 'Vol Agua',water],[36,'Vol Tron',tron,'',''],[37,'Vol Salmuera',brine,'',''],[38,'Vol Total OBM',heavy+tron,'Vol total Auxiliar',diesel+water+brine]];
-  for(const [r,l1,v1,l2,v2] of summaryRows){put('A'+r,l1,peach,!!l1,'left',8);put('B'+r,v1===''?'':fmt(v1),'FFFFFF',true);put('C'+r,l2,peach,!!l2,'left',8);put('D'+r,l2?fmt(v2):'','FFFFFF',true)}
-  const solids=[['E34','Vol inicial (m³)'],['G34','Volumen descartado'],['I34','Den inicial (g/l)'],['K34','LGS inicial (%)'],['E35','Vol final (m³)'],['G35',''],['I35','Den final (g/l)'],['K35','LGS final (%)']];
-  for(const [cell,val] of solids)put(cell,val,tan,true,'center',8);
-  for(const cell of ['F34','H34','J34','L34','F35','H35','J35','L35'])put(cell,'','FFFFFF',false,'center',8);
-  ws.mergeCells('E38:M38');put('E38','COMENTARIOS OPERATIVOS',red,true,'center',9,white);ws.mergeCells('E39:M46');put('E39','',white,false,'left',9);
-  ws.mergeCells('A39:B39');put('A39','SILOS',red,true,'center',9,white);ws.mergeCells('C39:D39');put('C39','EQUIPOS',red,true,'center',9,white);
-  put('A40','Equipo',tan,true);put('B40','Barita disponible (tn)',tan,true);put('C40','Equipo',tan,true);put('D40','Operación (h)',tan,true);
-  const siloVals=[0,1,2].map(i=>Number($('silo'+i)?.value)||0);
-  const equipment=['Zaranda 1 King Cobra','Zaranda 2 King Cobra','Decanter 1 HS3400','Decanter 2 HS3400'];
-  for(let i=0;i<4;i++){const row=41+i;put('A'+row,i<3?'Silo '+(i+1):'Total',i===3?peach:white,i===3,'left',8);put('B'+row,i<3?siloVals[i]:siloVals.reduce((a,b)=>a+b,0),'FFFFFF',true);put('C'+row,equipment[i],peach,false,'left',8);put('D'+row,'','FFFFFF',false)}
-  ws.mergeCells('A45:D46');put('A45','',white,false,'left',9);
-  for(let r=1;r<=46;r++){for(let c=1;c<=13;c++){const x=ws.getCell(r,c);if(!x.border||!x.border.bottom)x.border=border}}
+  if(!window.ExcelJS)throw new Error('No se pudo cargar ExcelJS. Revisá la conexión a internet.');
+  const response=await fetch('./template_reporte_unico.xlsx?'+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('No se encontró la plantilla Excel original en el repositorio.');
+  const wb=new ExcelJS.Workbook();
+  await wb.xlsx.load(await response.arrayBuffer());
+  const ws=wb.getWorksheet('Reporte 27-11 ')||wb.worksheets[0];
+  if(!ws)throw new Error('La plantilla no contiene la hoja de reporte.');
+  wb.calcProperties={...(wb.calcProperties||{}),fullCalcOnLoad:true,forceFullCalc:true,calcMode:'auto'};
+  const turn=getTurnData();
+  ws.getCell('B7').value=new Date();
   ws.getCell('B7').numFmt='dd/mm/yyyy';
-  ws.getCell('B34').numFmt='#,##0.0';ws.getCell('B35').numFmt='#,##0.0';ws.getCell('B36').numFmt='#,##0.0';ws.getCell('B37').numFmt='#,##0.0';ws.getCell('B38').numFmt='#,##0.0';ws.getCell('D34').numFmt='#,##0.0';ws.getCell('D35').numFmt='#,##0.0';ws.getCell('D38').numFmt='#,##0.0';
-  ws.pageSetup.printArea='A1:M46';ws.pageSetup.horizontalCentered=true;
-  const buffer=await wb.xlsx.writeBuffer(),blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=window.URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='LMP-Reporte-20hs-'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>window.URL.revokeObjectURL(url),1500);
-  setStatus('Reporte Excel descargado','Abrí el archivo descargado con Microsoft Excel. Los datos de las 42 piletas corresponden al estado actual de la aplicación.');
+  ws.getCell('D6').value=turn.company||'';
+  ws.getCell('D7').value=turn.supervisor||'';
+  // Nombres y mediciones de las 42 piletas: 1-22 a la izquierda, 23-42 a la derecha.
+  for(let id=1;id<=42;id++){
+   const t=tanks.find(x=>Number(x.id)===id)||{};
+   const row=id<=22?10+id:11+(id-23);
+   const cols=id<=22?{name:'A',fluid:'B',volume:'C',density:'D',lgs:'E'}:{name:'G',fluid:'H',volume:'J',density:'K',lgs:'L'};
+   ws.getCell(cols.name+row).value=t.nombre||('HASA '+id);
+   ws.getCell(cols.fluid+row).value=t.tipo_fluido||'';
+   ws.getCell(cols.volume+row).value=Number(t.volumen)||0;
+   ws.getCell(cols.density+row).value=t.densidad==null||t.densidad===''?null:Number(t.densidad);
+   ws.getCell(cols.lgs+row).value=t.lgs==null||t.lgs===''?null:Number(t.lgs);
+  }
+  // Los silos se actualizan desde los valores actuales de la aplicación.
+  [0,1,2].forEach(i=>{ws.getCell('B'+(41+i)).value=Number($('silo'+i)?.value)||0});
+  // Solo el bloque de comentarios queda habilitado para edición.
+  for(let row=1;row<=46;row++){
+   for(let col=1;col<=13;col++){
+    const cell=ws.getCell(row,col);
+    if(cell.type!==ExcelJS.ValueType.Merge)cell.protection={locked:true};
+   }
+  }
+  for(let row=39;row<=46;row++)for(let col=5;col<=13;col++){
+   const cell=ws.getCell(row,col);
+   if(cell.type!==ExcelJS.ValueType.Merge)cell.protection={locked:false};
+  }
+  // Los operadores y los datos históricos del pie no forman parte del reporte actual.
+  ['E5','H5','H6','H7','H8','K5','K6','K7','K8','A45'].forEach(ref=>{ws.getCell(ref).value=null});
+  await ws.protect('',{selectLockedCells:true,selectUnlockedCells:true,formatCells:false,formatColumns:false,formatRows:false,insertColumns:false,insertRows:false,deleteColumns:false,deleteRows:false,sort:false,autoFilter:false,pivotTables:false});
+  const buffer=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='LMP-YPF-LOMA CAMPANA-REPORTE 20 HS act (version 2).xlsx';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  setStatus('Reporte Excel descargado','Se completó la plantilla con los datos actuales. Solo queda editable el comentario operativo.');
  }catch(e){console.error('Excel export error:',e);setStatus('No se pudo generar el Excel',e.message||String(e));alert('No se pudo generar el Excel: '+(e.message||e))}
  finally{btn.disabled=false;btn.textContent=oldText}
 }
