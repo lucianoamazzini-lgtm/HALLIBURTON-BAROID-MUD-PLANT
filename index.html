@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Baroid Mud Plant | Control de piletas</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <style>
 :root{--navy:#202020;--navy2:#333333;--red:#ed1c24;--line:#d7d7d7;--bg:#f5f5f5;--text:#242424}
@@ -421,8 +422,23 @@ async function exportReportExcel(){
   if(!window.ExcelJS)throw new Error('No se pudo cargar ExcelJS. Revisá la conexión a internet.');
   const response=await fetch('./LMP-YPF-LOMA-CAMPANA-REPORTE-20HS-12-FLUIDOS.xlsx?'+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('No se encontró la nueva planilla de 20 hs en el repositorio.');
+  // Normalizar el XML del logo: algunas versiones de Excel/OpenPyXL guardan
+  // los nodos de dibujo con namespace por defecto; ExcelJS espera el prefijo xdr.
+  if(!window.JSZip)throw new Error('No se pudo cargar el lector ZIP de la planilla. Recargá la página.');
+  const zip=await JSZip.loadAsync(await response.arrayBuffer());
+  const drawing=zip.file('xl/drawings/drawing1.xml');
+  if(drawing){
+   let xml=await drawing.async('string');
+   const drawingTags=['wsDr','twoCellAnchor','oneCellAnchor','absoluteAnchor','from','to','col','colOff','row','rowOff','pic','nvPicPr','cNvPr','cNvPicPr','blipFill','spPr','clientData','graphicFrame','nvGraphicFramePr','nvGraphicFramePr','xfrm','off','ext','prstGeom','avLst','ln','prstDash','grpSp','nvGrpSpPr','grpSpPr','sp','nvSpPr','txBody','bodyPr','lstStyle','p','r','t'];
+   xml=xml.replace(/<\/?(wsDr|twoCellAnchor|oneCellAnchor|absoluteAnchor|from|to|col|colOff|row|rowOff|pic|nvPicPr|cNvPr|cNvPicPr|blipFill|spPr|clientData|graphicFrame|nvGraphicFramePr|xfrm|off|ext|prstGeom|avLst|ln|prstDash|grpSp|nvGrpSpPr|grpSpPr|sp|nvSpPr|txBody|bodyPr|lstStyle|p|r|t)(?=[\s/>])/g,'<  const wb=new ExcelJS.Workbook();
+  await wb.xlsx.load(await response.arrayBuffer());');
+   xml=xml.replace(/<\/?(wsDr|twoCellAnchor|oneCellAnchor|absoluteAnchor|from|to|col|colOff|row|rowOff|pic|nvPicPr|cNvPr|cNvPicPr|blipFill|spPr|clientData|graphicFrame|nvGraphicFramePr|xfrm|off|ext|prstGeom|avLst|ln|prstDash|grpSp|nvGrpSpPr|grpSpPr|sp|nvSpPr|txBody|bodyPr|lstStyle|p|r|t)(?=[\s/>])/g,(m)=>m.startsWith('</')?m.replace('</','</xdr:'):m.replace('<','<xdr:'));
+   xml=xml.replace(/<xdr:wsDr\b([^>]*)>/, (m,a)=>'<xdr:wsDr'+a.replace(/\sxmlns="[^"]*"/,'')+' xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing">');
+   zip.file('xl/drawings/drawing1.xml',xml);
+  }
+  const patched=await zip.generateAsync({type:'arraybuffer'});
   const wb=new ExcelJS.Workbook();
-  await wb.xlsx.load(await response.arrayBuffer());
+  await wb.xlsx.load(patched);
   const ws=wb.getWorksheet('Hoja1')||wb.worksheets[0];
   if(!ws)throw new Error('La planilla no contiene una hoja de reporte.');
   const turn=getTurnData();
@@ -480,7 +496,7 @@ async function exportReportExcel(){
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='LMP-YPF-LOMA CAMPANA-REPORTE 20 HS.xlsx';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
-  setStatus('Reporte Excel descargado','13 fluidos y sus totales completados automáticamente; comentarios operativos en blanco.');
+  setStatus('Reporte Excel descargado','12 fluidos y sus totales completados automáticamente; comentarios operativos en blanco.');
  }catch(e){console.error('Excel export error:',e);setStatus('No se pudo generar el Excel',e.message||String(e));alert('No se pudo generar el Excel: '+(e.message||e))}
  finally{btn.disabled=false;btn.textContent=oldText}
 }
