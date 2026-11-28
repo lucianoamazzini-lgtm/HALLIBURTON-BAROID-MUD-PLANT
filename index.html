@@ -27,6 +27,9 @@ main{padding:14px;max-width:1800px;margin:auto}.statusbar{display:flex;gap:10px;
 .turn-data-grid label{display:block;font-size:10px;font-weight:750;color:#333;margin:0;white-space:nowrap;text-transform:uppercase}
 
 .turn-data-grid input{min-width:0;height:25px;padding:3px 6px;font-size:12px;border-radius:2px}
+.turn-data-grid select{-webkit-appearance:none!important;appearance:none!important;background-image:none!important;padding-right:6px!important}
+.turn-data-grid select::-ms-expand{display:none}
+
 @media(max-width:1250px){.turn-data-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.turn-data-grid .turn-meta{grid-column:1/-1;grid-row:auto;grid-template-columns:1fr 1fr}.turn-data-grid .operator-field{grid-column:auto!important;grid-row:auto!important}}
 @media(max-width:600px){.turn-data-grid{grid-template-columns:1fr}.turn-data-grid .turn-meta{grid-template-columns:1fr}.turn-data-grid .turn-field{grid-template-columns:100px minmax(0,1fr)}}
 .tanks{display:block;width:100%;overflow-x:auto}.tank-table h3{margin:0;padding:10px;background:#252525;border-left:5px solid var(--red);color:#fff;font-size:15px}
@@ -518,6 +521,33 @@ async function exportReportExcel(){
 }
 
 ['companyInput','supervisorInput',...Array.from({length:12},(_,i)=>'operator'+(i+1))].forEach(id=>$(id).addEventListener('change',handleTurnSelectChange));
+
+/* Los desplegables de personal se abren únicamente con doble clic */
+const personnelSelectIds=['companyInput','supervisorInput',...Array.from({length:12},(_,i)=>'operator'+(i+1))];
+personnelSelectIds.forEach(id=>{
+ const select=$(id);
+ select.dataset.lastPersonnelClick='0';
+ select.addEventListener('pointerdown',e=>{
+  const now=Date.now(),last=Number(select.dataset.lastPersonnelClick||0);
+  if(now-last>650){
+   select.dataset.lastPersonnelClick=String(now);
+   e.preventDefault();
+   e.stopPropagation();
+   return;
+  }
+  select.dataset.lastPersonnelClick='0';
+  e.preventDefault();
+  e.stopPropagation();
+  if(typeof select.showPicker==='function'){
+   try{select.showPicker()}catch(err){select.focus()}
+  }else{
+   select.focus();
+  }
+ },true);
+ select.addEventListener('change',()=>{select.dataset.lastPersonnelClick='0'});
+ select.addEventListener('blur',()=>{select.dataset.lastPersonnelClick='0'});
+});
+
 
 $('reportBtn').addEventListener('click',exportReportExcel);$('saveBtn').addEventListener('click',async()=>{clearTimeout(saveTimer);saveTimer=null;saveLocal();await saveRemote();hasUnsavedEdits=false});$('printBtn').addEventListener('click',()=>{updatePrintDate();window.print()});$('csvBtn').addEventListener('click',()=>{const rows=[['Pileta','Volumen (m3)','Tipo de fluido','Densidad (g/l)','LGS (%)','Observaciones'],...tanks.map(t=>[t.nombre,t.volumen,t.tipo_fluido,t.densidad??'',t.lgs??'',t.observaciones])];const csv='\uFEFF'+rows.map(row=>row.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='parte-mud-plant.csv';a.click();URL.revokeObjectURL(url)});
 [0,1,2].forEach(i=>$('silo'+i).addEventListener('input',()=>{renderTotals();saveLocal();hasUnsavedEdits=true;queueRemoteSave()}));['generalObs'].forEach(id=>$(id).addEventListener('input',saveLocal));
