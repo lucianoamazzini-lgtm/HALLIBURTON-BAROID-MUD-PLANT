@@ -450,7 +450,7 @@ async function exportReportExcel(){
     fluidSums[fluid]+=v;grandTotal+=v;
    }
   });
-  const leftFluids=['OBM EQUIPOS','LIVIANO','SALMUERA','AGUA','OBM DESPACHO','DIESEL CONTAMINADO','FONDO PILETA'];
+  const leftFluids=['OBM EQUIPOS','LIVIANO','SALMUERA','AGUA','OBM DESPACHO','DIESEL CONTAMINADO'];
   const rightFluids=['BASE','BASE CONCENTRADO','BASE CON TRON','DIESEL','KILL MUD','TRON'];
   leftFluids.forEach((fluid,i)=>{
    const row=34+i;
@@ -462,8 +462,10 @@ async function exportReportExcel(){
    ws.getCell('C'+row).value=fluid;
    ws.getCell('D'+row).value=fluidSums[fluid]||0;
   });
-  ws.getCell('C40').value='TOTAL GENERAL';
-  ws.getCell('D40').value=grandTotal;
+  ws.getCell('A40').value='TOTAL GENERAL';
+  ws.getCell('B40').value=leftFluids.concat(rightFluids).reduce((sum,fluid)=>sum+(fluidSums[fluid]||0),0);
+  ws.getCell('C40').value=null;
+  ws.getCell('D40').value=null;
 
   // Comentarios operativos quedan en blanco, sin modificar el bloque ni sus celdas combinadas.
   // Actualizar únicamente los valores de silos en las celdas de la plantilla nueva.
