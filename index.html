@@ -429,11 +429,10 @@ async function exportReportExcel(){
   const drawing=zip.file('xl/drawings/drawing1.xml');
   if(drawing){
    let xml=await drawing.async('string');
-   const drawingTags=['wsDr','twoCellAnchor','oneCellAnchor','absoluteAnchor','from','to','col','colOff','row','rowOff','pic','nvPicPr','cNvPr','cNvPicPr','blipFill','spPr','clientData','graphicFrame','nvGraphicFramePr','nvGraphicFramePr','xfrm','off','ext','prstGeom','avLst','ln','prstDash','grpSp','nvGrpSpPr','grpSpPr','sp','nvSpPr','txBody','bodyPr','lstStyle','p','r','t'];
-   xml=xml.replace(/<\/?(wsDr|twoCellAnchor|oneCellAnchor|absoluteAnchor|from|to|col|colOff|row|rowOff|pic|nvPicPr|cNvPr|cNvPicPr|blipFill|spPr|clientData|graphicFrame|nvGraphicFramePr|xfrm|off|ext|prstGeom|avLst|ln|prstDash|grpSp|nvGrpSpPr|grpSpPr|sp|nvSpPr|txBody|bodyPr|lstStyle|p|r|t)(?=[\s/>])/g,'<  const wb=new ExcelJS.Workbook();
-  await wb.xlsx.load(await response.arrayBuffer());');
-   xml=xml.replace(/<\/?(wsDr|twoCellAnchor|oneCellAnchor|absoluteAnchor|from|to|col|colOff|row|rowOff|pic|nvPicPr|cNvPr|cNvPicPr|blipFill|spPr|clientData|graphicFrame|nvGraphicFramePr|xfrm|off|ext|prstGeom|avLst|ln|prstDash|grpSp|nvGrpSpPr|grpSpPr|sp|nvSpPr|txBody|bodyPr|lstStyle|p|r|t)(?=[\s/>])/g,(m)=>m.startsWith('</')?m.replace('</','</xdr:'):m.replace('<','<xdr:'));
-   xml=xml.replace(/<xdr:wsDr\b([^>]*)>/, (m,a)=>'<xdr:wsDr'+a.replace(/\sxmlns="[^"]*"/,'')+' xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing">');
+   const tags='wsDr|twoCellAnchor|oneCellAnchor|absoluteAnchor|from|to|col|colOff|row|rowOff|pic|nvPicPr|cNvPr|cNvPicPr|blipFill|spPr|clientData|graphicFrame|nvGraphicFramePr|xfrm|off|ext|prstGeom|avLst|ln|prstDash|grpSp|nvGrpSpPr|grpSpPr|sp|nvSpPr|txBody|bodyPr|lstStyle|p|r|t';
+   const tagRegex=new RegExp('<\\/?('+tags+')(?=[\\s/>])','g');
+   xml=xml.replace(tagRegex,m=>m.startsWith('</')?m.replace('</','</xdr:'):m.replace('<','<xdr:'));
+   xml=xml.replace(/<xdr:wsDr\\b([^>]*)>/,(m,a)=>'<xdr:wsDr'+a.replace(/\\sxmlns="[^"]*"/,'')+' xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing">');
    zip.file('xl/drawings/drawing1.xml',xml);
   }
   const patched=await zip.generateAsync({type:'arraybuffer'});
