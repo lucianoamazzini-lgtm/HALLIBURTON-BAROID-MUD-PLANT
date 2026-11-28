@@ -432,7 +432,7 @@ async function exportReportExcel(){
    const tags='wsDr|twoCellAnchor|oneCellAnchor|absoluteAnchor|from|to|col|colOff|row|rowOff|pic|nvPicPr|cNvPr|cNvPicPr|blipFill|spPr|clientData|graphicFrame|nvGraphicFramePr|xfrm|off|ext|prstGeom|avLst|ln|prstDash|grpSp|nvGrpSpPr|grpSpPr|sp|nvSpPr|txBody|bodyPr|lstStyle|p|r|t';
    const tagRegex=new RegExp('<\\/?('+tags+')(?=[\\s/>])','g');
    xml=xml.replace(tagRegex,m=>m.startsWith('</')?m.replace('</','</xdr:'):m.replace('<','<xdr:'));
-   xml=xml.replace(/<xdr:wsDr\\b([^>]*)>/,(m,a)=>'<xdr:wsDr'+a.replace(/\\sxmlns="[^"]*"/,'')+' xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing">');
+   xml=xml.replace(/<xdr:wsDr\b([^>]*)>/,(m,a)=>'<xdr:wsDr'+a.replace(/\sxmlns="[^"]*"/,'')+' xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing">');
    zip.file('xl/drawings/drawing1.xml',xml);
   }
   const patched=await zip.generateAsync({type:'arraybuffer'});
