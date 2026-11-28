@@ -394,7 +394,7 @@ function renderTotals(){const sums={};FLUIDS.forEach(f=>sums[f]=0);let total=0;t
 const DEFAULT_TURN_LISTS={
  company:['Marcos Posse','Alfredo Nuñez'],
  supervisor:['David Mardones','Bautista Landoni'],
- operators:['Brian Inostroza','Osvaldo Maire','Fabian Villablanca','Oriana Valenzuela','Carlos Tejerina','Azanza Diego','Jose Quijada','Juan M. Rodriguez','Enzo Aracena','Eros Oran','Luciano Mazzini']
+ operators:['Braian Inostrosa','Osvaldo Maire','Fabian Villablanca','Oriana Valenzuela','Carlos Tejerina','Azanza Diego','Jose Quijada','Juan M. Rodriguez','Enzo Aracena','Eros Oran','Luciano Mazzini']
 };
 let turnLists=JSON.parse(JSON.stringify(DEFAULT_TURN_LISTS));
 function addSelectOption(select,value){const v=String(value||'').trim();if(!v)return;if(!Array.from(select.options).some(o=>o.value===v)){const opt=document.createElement('option');opt.value=v;opt.textContent=v;select.insertBefore(opt,select.querySelector('option[value="__other__"]'))}}
