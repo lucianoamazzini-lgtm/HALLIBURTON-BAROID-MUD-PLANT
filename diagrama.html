@@ -8,7 +8,7 @@
 <style>
 :root{--red:#d71920;--ink:#20252b;--line:#aeb7c0;--bg:#f2f4f6}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 "Segoe UI",Arial,sans-serif}
-header{background:#fff;border-bottom:5px solid var(--red);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header{position:relative;background:#fff;border-bottom:5px solid var(--red);padding:42px 22px 14px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 h1{margin:0;font-size:25px;color:var(--red)}header p{margin:3px 0 0;color:#59636e}.actions{display:flex;gap:8px;flex-wrap:wrap}
 button{border:1px solid #cbd1d7;background:#fff;padding:9px 14px;font-weight:700;cursor:pointer;border-radius:3px}button.primary{background:var(--red);border-color:var(--red);color:#fff}
 main{max-width:1800px;margin:auto;padding:16px}.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.status{background:#fff;border:1px solid #d7dce1;padding:7px 11px;border-radius:3px}
@@ -52,14 +52,15 @@ html[data-theme="dark"] .tank-number,html[data-theme="dark"] .tank-meta{backgrou
 html[data-theme="dark"] .tank-value{text-shadow:0 1px 2px #000}
 html[data-theme="dark"] .metric small{color:#b8c0c8}
 html[data-theme="dark"] button:not(.primary){background:#30363d;color:#f2f2f2;border-color:#555d66}
-#themeToggle{position:static;top:auto;right:auto;z-index:auto;flex:0 0 auto;padding:8px 12px;border-radius:20px;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 2px 8px #0003;font-size:12px;font-weight:700;cursor:pointer}
+#themeToggle{position:absolute;top:7px;right:14px;z-index:1000;padding:5px 9px;border-radius:16px;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 1px 5px #0003;font-size:10px;font-weight:700;cursor:pointer}
 html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-color:#fff}
 @media print{#themeToggle{display:none!important}}
 
 </style>
 </head>
 <body>
-<header><div><h1>Mud Plant — Diagrama de Piletas</h1><p>Distribución de planta · niveles de volumen en tiempo real</p></div><div class="actions"><button onclick="location.href='./index.html'">Volver al control</button><button class="primary" onclick="location.reload()">Actualizar</button><button id="themeToggle" type="button" aria-label="Cambiar tema">🌙 Modo oscuro</button></div></header>
+<header>
+<button id="themeToggle" type="button" aria-label="Cambiar tema">🌙 Modo oscuro</button><div><h1>Mud Plant — Diagrama de Piletas</h1><p>Distribución de planta · niveles de volumen en tiempo real</p></div><div class="actions"><button onclick="location.href='./index.html'">Volver al control</button><button class="primary" onclick="location.reload()">Actualizar</button></div></header>
 <main>
 <div class="topline"><div class="status" id="status">Conectando con Supabase…</div><div class="status">Última actualización: <b id="updated">—</b></div></div>
 <div class="layout">
