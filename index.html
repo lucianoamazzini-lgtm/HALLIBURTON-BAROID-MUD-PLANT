@@ -362,21 +362,22 @@ html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-col
 @media print { #capacityPanel{display:none!important} }
 @media(max-width:1000px){.summary-grid{grid-template-columns:1fr}}
 
-/* LOGO EN MODO OSCURO: recorte al emblema, sin disco blanco exterior */
+/* LOGO EN MODO OSCURO: mostrar el sello rojo sin el fondo blanco exterior */
 html[data-theme="dark"] header .brand{
   background:transparent!important;
   border-left-color:#ed1c24!important;
   padding:7px 18px 7px 7px!important;
 }
 html[data-theme="dark"] header .brand-logo{
-  width:150px!important;
-  height:150px!important;
+  display:block!important;
+  width:180px!important;
+  height:180px!important;
   object-fit:cover!important;
   border:0!important;
   border-radius:0!important;
   background:transparent!important;
   box-shadow:none!important;
-  clip-path:circle(41% at 50% 50%)!important;
+  clip-path:circle(35% at 50% 50%)!important;
 }
 
 </style>
