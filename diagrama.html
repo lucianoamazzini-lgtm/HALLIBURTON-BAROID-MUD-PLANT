@@ -38,9 +38,28 @@ main{max-width:1800px;margin:auto;padding:16px}.topline{display:flex;justify-con
 .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:#fff;border:1px solid #d4d9de;padding:10px;text-align:center}.metric small{display:block;color:#68717b;font-weight:700;text-transform:uppercase}.metric b{font-size:22px}
 @media(max-width:1050px){.layout{grid-template-columns:1fr}.tank-grid{grid-template-columns:repeat(5,minmax(55px,1fr))}}
 @media(max-width:650px){main{padding:8px}.tank-grid{grid-template-columns:repeat(3,minmax(55px,1fr))}.bottom-groups,.middle-groups{grid-template-columns:1fr}.storage-row{grid-template-columns:repeat(4,minmax(52px,1fr))}.dispatch-row{grid-template-columns:repeat(4,minmax(52px,1fr))}.silo{height:165px}.summary{grid-template-columns:1fr}}
+
+/* Tema compartido con Control de Piletas */
+html[data-theme="dark"]{color-scheme:dark;--ink:#e7e9ec;--bg:#17191c;--line:#3a3f45}
+html[data-theme="dark"] body{background:#17191c;color:#e7e9ec}
+html[data-theme="dark"] header{background:linear-gradient(100deg,#202328 0%,#292d32 68%,#65090d 100%);color:#f2f2f2;border-bottom-color:#d71920}
+html[data-theme="dark"] header p,html[data-theme="dark"] .group-note{color:#b8c0c8}
+html[data-theme="dark"] .status,html[data-theme="dark"] .panel,html[data-theme="dark"] .small-group,html[data-theme="dark"] .metric{background:#24282d;color:#e7e9ec;border-color:#454b52}
+html[data-theme="dark"] .panel h2{color:#f2f2f2;border-bottom-color:#454b52}
+html[data-theme="dark"] .small-group h3{color:#f2f2f2}
+html[data-theme="dark"] .tank{background:#24282d;border-color:#111}
+html[data-theme="dark"] .tank-number,html[data-theme="dark"] .tank-meta{background:#202328dd;color:#f2f2f2}
+html[data-theme="dark"] .tank-value{text-shadow:0 1px 2px #000}
+html[data-theme="dark"] .metric small{color:#b8c0c8}
+html[data-theme="dark"] button:not(.primary){background:#30363d;color:#f2f2f2;border-color:#555d66}
+#themeToggle{position:fixed;top:12px;right:14px;z-index:1000;padding:8px 12px;border-radius:20px;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 2px 8px #0003;font-size:12px;font-weight:700;cursor:pointer}
+html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-color:#fff}
+@media print{#themeToggle{display:none!important}}
+
 </style>
 </head>
 <body>
+<button id="themeToggle" type="button" aria-label="Cambiar tema">🌙 Modo oscuro</button>
 <header><div><h1>Mud Plant — Diagrama de Piletas</h1><p>Distribución de planta · niveles de volumen en tiempo real</p></div><div class="actions"><button onclick="location.href='./index.html'">Volver al control</button><button class="primary" onclick="location.reload()">Actualizar</button></div></header>
 <main>
 <div class="topline"><div class="status" id="status">Conectando con Supabase…</div><div class="status">Última actualización: <b id="updated">—</b></div></div>
@@ -84,5 +103,32 @@ function renderTanks(data){const byId=new Map(data.map(t=>[Number(t.id),t]));con
 function renderSilos(rows){let total=0;for(let i=1;i<=3;i++){const row=rows.find(x=>Number(x.id)===i),v=Math.max(0,Number(row?.toneladas)||0);total+=v;document.getElementById('siloValue'+i).textContent=v.toLocaleString('es-AR',{maximumFractionDigits:1})+' tn';document.querySelector('#siloCard'+i+' .silo-fill').style.height=Math.min(100,v/120*100)+'%'}document.getElementById('siloTotal').textContent='Total: '+total.toLocaleString('es-AR',{maximumFractionDigits:1})+' / 360 tn'}
 async function refresh(){try{const [p,s]=await Promise.all([client.from('piletas').select('id,volumen,tipo_fluido').order('id'),client.from('silos_barita').select('id,toneladas').order('id')]);if(p.error)throw p.error;if(s.error)throw s.error;renderTanks(p.data||[]);renderSilos(s.data||[]);document.getElementById('status').textContent='Conectado · datos compartidos';document.getElementById('updated').textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}catch(e){document.getElementById('status').textContent='Error de conexión: '+e.message}}
 refresh();setInterval(refresh,15000);
+</script>
+
+<script>
+(function(){
+ const KEY='mudPlantTheme';
+ const root=document.documentElement;
+ const button=document.getElementById('themeToggle');
+ function applyTheme(theme){
+  const selected=theme==='dark'?'dark':'light';
+  root.setAttribute('data-theme',selected);
+  if(button){
+   button.textContent=selected==='dark'?'☀️ Modo claro':'🌙 Modo oscuro';
+   button.setAttribute('aria-label',selected==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro');
+  }
+ }
+ let initial='light';
+ try{initial=localStorage.getItem(KEY)||'light'}catch(e){}
+ applyTheme(initial);
+ if(button) button.addEventListener('click',function(){
+  const next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+  applyTheme(next);
+  try{localStorage.setItem(KEY,next)}catch(e){}
+ });
+ window.addEventListener('storage',function(event){
+  if(event.key===KEY) applyTheme(event.newValue||'light');
+ });
+})();
 </script>
 </body></html>
