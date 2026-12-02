@@ -506,6 +506,27 @@ header .brand-logo{
 
 /* Ocultar temporalmente el logo únicamente en modo oscuro */
 html[data-theme="dark"] header .brand-logo{display:none!important;}
+
+/* Personal en Planta: separar correctamente etiquetas y nombres seleccionados */
+.turn-data-grid .turn-meta .turn-field{
+  grid-template-columns:140px minmax(0,1fr)!important;
+  gap:8px!important;
+  min-width:0!important;
+}
+.turn-data-grid .turn-meta .turn-field select{
+  display:block;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+@media(max-width:600px){
+  .turn-data-grid .turn-meta .turn-field{
+    grid-template-columns:120px minmax(0,1fr)!important;
+  }
+}
 </style>
 </head>
 <body>
