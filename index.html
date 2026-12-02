@@ -362,6 +362,26 @@ html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-col
 @media print { #capacityPanel{display:none!important} }
 @media(max-width:1000px){.summary-grid{grid-template-columns:1fr}}
 
+/* MODO OSCURO: texto negro en las etiquetas de fluidos para mejorar lectura */
+html[data-theme="dark"] .fluid-OBM-DESPACHO,
+html[data-theme="dark"] .fluid-BASE,
+html[data-theme="dark"] .fluid-DIESEL,
+html[data-theme="dark"] .fluid-SALMUERA,
+html[data-theme="dark"] .fluid-AGUA,
+html[data-theme="dark"] .fluid-OBM-EQUIPOS,
+html[data-theme="dark"] .fluid-LIVIANO,
+html[data-theme="dark"] .fluid-BASE-CONCENTRADO,
+html[data-theme="dark"] .fluid-BASE-CON-TRON,
+html[data-theme="dark"] .fluid-KILL-MUD,
+html[data-theme="dark"] .fluid-DIESEL-CONTAMINADO,
+html[data-theme="dark"] .fluid-TRON,
+html[data-theme="dark"] .fluid-FONDO-PILETA {
+  color:#111!important;
+}
+html[data-theme="dark"] select option {
+  color:#111;
+}
+
 /* IMPRESIÓN: sin logo y siempre en tema claro, aunque la web esté en oscuro */
 @media print {
   header .brand-logo,
