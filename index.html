@@ -362,6 +362,47 @@ html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-col
 @media print { #capacityPanel{display:none!important} }
 @media(max-width:1000px){.summary-grid{grid-template-columns:1fr}}
 
+/* IMPRESIÓN: sin logo y siempre en tema claro, aunque la web esté en oscuro */
+@media print {
+  header .brand-logo,
+  .brand-logo { display:none!important; }
+
+  html, body,
+  html[data-theme="dark"] body,
+  html[data-theme="dark"] header,
+  html[data-theme="dark"] main,
+  html[data-theme="dark"] .brand,
+  html[data-theme="dark"] .panel,
+  html[data-theme="dark"] .pill,
+  html[data-theme="dark"] .statusbar,
+  html[data-theme="dark"] table,
+  html[data-theme="dark"] th,
+  html[data-theme="dark"] td,
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea {
+    background-color:#fff!important;
+    color:#111!important;
+  }
+
+  html[data-theme="dark"] header .brand h1,
+  html[data-theme="dark"] header .brand p,
+  html[data-theme="dark"] main h2,
+  html[data-theme="dark"] main label,
+  html[data-theme="dark"] main th,
+  html[data-theme="dark"] main td {
+    color:#111!important;
+  }
+
+  html[data-theme="dark"] .panel,
+  html[data-theme="dark"] .pill,
+  html[data-theme="dark"] table,
+  html[data-theme="dark"] th,
+  html[data-theme="dark"] td {
+    border-color:#ccc!important;
+  }
+}
+
 /* Logo Baroid: tamaño original compacto en ambos temas */
 header .brand-logo{
   width:180px!important;
