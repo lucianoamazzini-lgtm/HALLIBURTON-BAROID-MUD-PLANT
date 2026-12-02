@@ -403,6 +403,29 @@ html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-col
   }
 }
 
+/* IMPRESIÓN: evitar bordes negros que consumen tinta */
+@media print {
+  *, *::before, *::after {
+    border-color:#d9d9d9!important;
+    outline:0!important;
+    box-shadow:none!important;
+  }
+  header,
+  html[data-theme="dark"] header {
+    border:0!important;
+    border-bottom:1px solid #dedede!important;
+  }
+  .panel, .pill, table, th, td,
+  input, select, textarea,
+  html[data-theme="dark"] .panel,
+  html[data-theme="dark"] .pill,
+  html[data-theme="dark"] table,
+  html[data-theme="dark"] th,
+  html[data-theme="dark"] td {
+    border-color:#dedede!important;
+  }
+}
+
 /* Logo Baroid: tamaño original compacto en ambos temas */
 header .brand-logo{
   width:180px!important;
