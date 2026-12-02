@@ -135,4 +135,49 @@ refresh();setInterval(refresh,15000);
  });
 })();
 </script>
+
+<script>
+(function(){
+ const APP_VERSION='2026.12.02.1';
+ const NOTICE_KEY='mudPlantUpdateNoticeShown';
+ let noticeCreated=false;
+ function showUpdate(remoteVersion){
+  if(noticeCreated)return;
+  try{if(localStorage.getItem(NOTICE_KEY)===remoteVersion)return;}catch(e){}
+  noticeCreated=true;
+  const style=document.createElement('style');
+  style.textContent=`
+   #mudPlantUpdateNotice{position:fixed;right:18px;bottom:18px;z-index:99999;display:flex;align-items:center;gap:14px;max-width:min(440px,calc(100vw - 28px));padding:14px 16px;background:#fff;color:#20252b;border:1px solid #cbd1d7;border-left:5px solid #d71920;border-radius:8px;box-shadow:0 8px 28px #0003;font:14px/1.35 "Segoe UI",Arial,sans-serif}
+   #mudPlantUpdateNotice strong{display:block;margin-bottom:3px}
+   #mudPlantUpdateNotice button{flex:none;background:#d71920;color:#fff;border:0;border-radius:5px;padding:9px 12px;font-weight:700;cursor:pointer}
+   html[data-theme="dark"] #mudPlantUpdateNotice{background:#292d32;color:#f2f2f2;border-color:#59616a;border-left-color:#e3262e}
+   @media(max-width:520px){#mudPlantUpdateNotice{right:10px;bottom:10px;left:10px;max-width:none;justify-content:space-between;gap:8px}}
+  `;
+  document.head.appendChild(style);
+  const box=document.createElement('div');
+  box.id='mudPlantUpdateNotice';
+  box.setAttribute('role','status');
+  box.innerHTML='<div><strong>Hay una actualización disponible</strong><span>Actualizá para usar la última versión.</span></div><button type="button">Actualizar ahora</button>';
+  box.querySelector('button').addEventListener('click',function(){
+   try{localStorage.setItem(NOTICE_KEY,remoteVersion)}catch(e){}
+   const url=new URL(window.location.href);
+   url.searchParams.set('appv',remoteVersion);
+   window.location.replace(url.toString());
+  });
+  document.body.appendChild(box);
+  try{localStorage.setItem(NOTICE_KEY,remoteVersion)}catch(e){}
+ }
+ async function checkVersion(){
+  try{
+   const response=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});
+   if(!response.ok)return;
+   const data=await response.json();
+   if(data.version && data.version!==APP_VERSION)showUpdate(String(data.version));
+  }catch(e){}
+ }
+ checkVersion();
+ window.setInterval(checkVersion,60000);
+})();
+</script>
+
 </body></html>
