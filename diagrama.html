@@ -52,15 +52,14 @@ html[data-theme="dark"] .tank-number,html[data-theme="dark"] .tank-meta{backgrou
 html[data-theme="dark"] .tank-value{text-shadow:0 1px 2px #000}
 html[data-theme="dark"] .metric small{color:#b8c0c8}
 html[data-theme="dark"] button:not(.primary){background:#30363d;color:#f2f2f2;border-color:#555d66}
-#themeToggle{position:fixed;top:12px;right:14px;z-index:1000;padding:8px 12px;border-radius:20px;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 2px 8px #0003;font-size:12px;font-weight:700;cursor:pointer}
+#themeToggle{position:static;top:auto;right:auto;z-index:auto;flex:0 0 auto;padding:8px 12px;border-radius:20px;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 2px 8px #0003;font-size:12px;font-weight:700;cursor:pointer}
 html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-color:#fff}
 @media print{#themeToggle{display:none!important}}
 
 </style>
 </head>
 <body>
-<button id="themeToggle" type="button" aria-label="Cambiar tema">🌙 Modo oscuro</button>
-<header><div><h1>Mud Plant — Diagrama de Piletas</h1><p>Distribución de planta · niveles de volumen en tiempo real</p></div><div class="actions"><button onclick="location.href='./index.html'">Volver al control</button><button class="primary" onclick="location.reload()">Actualizar</button></div></header>
+<header><div><h1>Mud Plant — Diagrama de Piletas</h1><p>Distribución de planta · niveles de volumen en tiempo real</p></div><div class="actions"><button onclick="location.href='./index.html'">Volver al control</button><button class="primary" onclick="location.reload()">Actualizar</button><button id="themeToggle" type="button" aria-label="Cambiar tema">🌙 Modo oscuro</button></div></header>
 <main>
 <div class="topline"><div class="status" id="status">Conectando con Supabase…</div><div class="status">Última actualización: <b id="updated">—</b></div></div>
 <div class="layout">
