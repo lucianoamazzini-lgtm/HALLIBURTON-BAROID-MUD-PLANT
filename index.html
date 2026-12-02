@@ -426,6 +426,45 @@ html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-col
   }
 }
 
+/* IMPRESIÓN: reemplazar las líneas negras de las tablas por guías gris suave */
+@media print {
+  header,
+  html[data-theme="dark"] header {
+    border:0!important;
+    border-bottom:0.5pt solid #e5e5e5!important;
+  }
+
+  #tankTables .tank-table,
+  #tankTables table,
+  main > .summary-grid .panel,
+  main > .summary-grid table,
+  main > .bottom .panel {
+    border:0.35pt solid #dedede!important;
+  }
+
+  #tankTables th,
+  #tankTables td,
+  .summary-grid th,
+  .summary-grid td {
+    border:0.35pt solid #e2e2e2!important;
+  }
+
+  .panel,
+  .tank-table,
+  .pill {
+    border-color:#e2e2e2!important;
+    outline:0!important;
+    box-shadow:none!important;
+  }
+
+  body,
+  html,
+  main {
+    outline:0!important;
+    box-shadow:none!important;
+  }
+}
+
 /* Logo Baroid: tamaño original compacto en ambos temas */
 header .brand-logo{
   width:180px!important;
