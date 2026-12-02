@@ -36,7 +36,7 @@ html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-col
 <body>
 <header>
 <button id="themeToggle" type="button" aria-label="Cambiar tema">🌙 Modo oscuro</button><div><h1>Historial de partes</h1><p>Baroid Mud Plant · Partes PDF guardados</p></div><button onclick="location.href='./index.html'">← Volver a Mud Plant</button></header>
-<main><section class="panel"><h2>Partes guardados</h2><div id="status">Consultando partes guardados...</div><table><thead><tr><th>Fecha y hora</th><th>Archivo</th><th>PDF</th></tr></thead><tbody id="rows"></tbody></table></section></main>
+<main><section class="panel"><h2>Partes guardados</h2><div id="status">Consultando partes guardados...</div><table><thead><tr><th>Fecha y hora</th><th>PDF</th></tr></thead><tbody id="rows"></tbody></table></section></main>
 <script>
 const SUPABASE_URL='https://yvvyjvbagkvragrogmgu.supabase.co';
 const SUPABASE_KEY='sb_publishable_Tqssdb9Js9A3vYZV3xyV2A_V-1OF_vu';
@@ -51,8 +51,7 @@ async function loadHistory(){
   body.innerHTML=data.map(row=>{
    const date=new Date(row.generated_at).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
    const url=SUPABASE_URL+'/storage/v1/object/public/mud-plant-history/'+row.storage_path.split('/').map(encodeURIComponent).join('/');
-   const safeName=String(row.file_name).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-   return '<tr><td>'+date+'</td><td>'+safeName+'</td><td><a href="'+url+'" target="_blank" rel="noopener">Abrir / descargar PDF</a></td></tr>';
+   return '<tr><td>'+date+'</td><td><a href="'+url+'" target="_blank" rel="noopener">Abrir / descargar PDF</a></td></tr>';
   }).join('');
  }catch(e){console.error(e);status.textContent='No se pudo consultar el historial: '+(e.message||e)}
 }
