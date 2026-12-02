@@ -52,7 +52,7 @@ html[data-theme="dark"] .tank-number,html[data-theme="dark"] .tank-meta{backgrou
 html[data-theme="dark"] .tank-value{text-shadow:0 1px 2px #000}
 html[data-theme="dark"] .metric small{color:#b8c0c8}
 html[data-theme="dark"] button:not(.primary){background:#30363d;color:#f2f2f2;border-color:#555d66}
-#themeToggle{position:absolute;top:7px;right:14px;z-index:1000;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 1px 5px #0003;font-size:16px;line-height:1;font-weight:700;cursor:pointer}
+#themeToggle{position:absolute;top:7px;right:14px;z-index:1000;padding:5px 9px;border-radius:16px;font-size:10px;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 1px 5px #0003;font-size:16px;line-height:1;font-weight:700;cursor:pointer}
 html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-color:#fff}
 @media print{#themeToggle{display:none!important}}
 
@@ -114,7 +114,7 @@ refresh();setInterval(refresh,15000);
   const selected=theme==='dark'?'dark':'light';
   root.setAttribute('data-theme',selected);
   if(button){
-   button.textContent=selected==='dark'?'☀️':'🌙 Modo oscuro';
+   button.textContent=selected==='dark'?'☀️ Modo claro':'🌙 Modo oscuro';
    button.setAttribute('aria-label',selected==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro');
   }
  }
