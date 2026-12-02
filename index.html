@@ -362,11 +362,12 @@ html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-col
 @media print { #capacityPanel{display:none!important} }
 @media(max-width:1000px){.summary-grid{grid-template-columns:1fr}}
 
-/* Logo Baroid: misma escala y proporción en modo claro y oscuro */
+/* Logo Baroid: tamaño original compacto en ambos temas */
 header .brand-logo{
   width:180px!important;
-  height:180px!important;
+  height:112px!important;
   object-fit:contain!important;
+  flex:0 0 180px!important;
   border:0!important;
   border-radius:0!important;
   background:transparent!important;
