@@ -27,7 +27,7 @@ html[data-theme="dark"] th{background:#343a40;color:#f2f2f2}
 html[data-theme="dark"] th,html[data-theme="dark"] td{border-bottom-color:#454b52}
 html[data-theme="dark"] a{color:#ff777c}
 html[data-theme="dark"] button{background:#30363d;color:#f2f2f2;border-color:#555d66}
-#themeToggle{position:absolute;top:7px;right:14px;z-index:1000;padding:5px 9px;border-radius:16px;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 1px 5px #0003;font-size:10px;font-weight:700;cursor:pointer}
+#themeToggle{position:absolute;top:7px;right:14px;z-index:1000;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 1px 5px #0003;font-size:16px;line-height:1;font-weight:700;cursor:pointer}
 html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-color:#fff}
 @media print{#themeToggle{display:none!important}}
 
@@ -35,7 +35,7 @@ html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-col
 </head>
 <body>
 <header>
-<button id="themeToggle" type="button" aria-label="Cambiar tema">🌙 Modo oscuro</button><div><h1>Historial de partes</h1><p>Baroid Mud Plant · Partes PDF guardados</p></div><button onclick="location.href='./index.html'">← Volver a Mud Plant</button></header>
+<button id="themeToggle" type="button" aria-label="Cambiar tema">🌙</button><div><h1>Historial de partes</h1><p>Baroid Mud Plant · Partes PDF guardados</p></div><button onclick="location.href='./index.html'">← Volver a Mud Plant</button></header>
 <main><section class="panel"><h2>Partes guardados</h2><div id="status">Consultando partes guardados...</div><table><thead><tr><th>Fecha y hora</th><th>Archivo</th><th>PDF</th></tr></thead><tbody id="rows"></tbody></table></section></main>
 <script>
 const SUPABASE_URL='https://yvvyjvbagkvragrogmgu.supabase.co';
@@ -68,7 +68,7 @@ loadHistory();
   const selected=theme==='dark'?'dark':'light';
   root.setAttribute('data-theme',selected);
   if(button){
-   button.textContent=selected==='dark'?'☀️ Modo claro':'🌙 Modo oscuro';
+   button.textContent=selected==='dark'?'☀️':'🌙 Modo oscuro';
    button.setAttribute('aria-label',selected==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro');
   }
  }
