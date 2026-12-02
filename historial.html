@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:#242424;font:15px/1.4 "Segoe UI",Arial,sans-serif}
-header{background:linear-gradient(100deg,#fff 0%,#f4f4f4 43%,#d71920 72%,#a90000 100%);border-bottom:5px solid #d71920;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{position:relative;background:linear-gradient(100deg,#fff 0%,#f4f4f4 43%,#d71920 72%,#a90000 100%);border-bottom:5px solid #d71920;padding:38px 28px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 h1{margin:0;color:#b90000;font-size:28px}header p{margin:4px 0 0;color:#555}.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 button{border:1px solid #222;background:#222;color:#fff;padding:11px 17px;font-weight:700;cursor:pointer;border-radius:2px}
 main{max-width:1100px;margin:28px auto;padding:0 18px}.panel{background:#fff;border:1px solid #ddd;box-shadow:0 2px 8px #0000000c}
@@ -27,14 +27,15 @@ html[data-theme="dark"] th{background:#343a40;color:#f2f2f2}
 html[data-theme="dark"] th,html[data-theme="dark"] td{border-bottom-color:#454b52}
 html[data-theme="dark"] a{color:#ff777c}
 html[data-theme="dark"] button{background:#30363d;color:#f2f2f2;border-color:#555d66}
-#themeToggle{position:static;top:auto;right:auto;z-index:auto;flex:0 0 auto;padding:8px 12px;border-radius:20px;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 2px 8px #0003;font-size:12px;font-weight:700;cursor:pointer}
+#themeToggle{position:absolute;top:7px;right:14px;z-index:1000;padding:5px 9px;border-radius:16px;background:#252525;color:#fff;border:1px solid #555;box-shadow:0 1px 5px #0003;font-size:10px;font-weight:700;cursor:pointer}
 html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-color:#fff}
 @media print{#themeToggle{display:none!important}}
 
 </style>
 </head>
 <body>
-<header><div><h1>Historial de partes</h1><p>Baroid Mud Plant · Partes PDF guardados</p></div><div class="header-actions"><button onclick="location.href='./index.html'">← Volver a Mud Plant</button><button id="themeToggle" type="button" aria-label="Cambiar tema">🌙 Modo oscuro</button></div></header>
+<header>
+<button id="themeToggle" type="button" aria-label="Cambiar tema">🌙 Modo oscuro</button><div><h1>Historial de partes</h1><p>Baroid Mud Plant · Partes PDF guardados</p></div><button onclick="location.href='./index.html'">← Volver a Mud Plant</button></header>
 <main><section class="panel"><h2>Partes guardados</h2><div id="status">Consultando partes guardados...</div><table><thead><tr><th>Fecha y hora</th><th>Archivo</th><th>PDF</th></tr></thead><tbody id="rows"></tbody></table></section></main>
 <script>
 const SUPABASE_URL='https://yvvyjvbagkvragrogmgu.supabase.co';
