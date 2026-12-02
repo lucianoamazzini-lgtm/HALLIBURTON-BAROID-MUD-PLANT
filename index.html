@@ -744,7 +744,7 @@ $('reportBtn').addEventListener('click',exportReportExcel);$('saveBtn').addEvent
 [0,1,2].forEach(i=>$('silo'+i).addEventListener('input',()=>{renderTotals();saveLocal();hasUnsavedEdits=true;queueRemoteSave()}));
 async function init(){initTurnSelects();loadLocal();makeTables();renderTotals();if(!window.supabase||!window.supabase.createClient){setStatus('Biblioteca no disponible','No se cargó Supabase. Revisá la conexión a internet y recargá la página.');return}try{supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);await loadRemote();await saveSharedPersonnel();saveLocal();setInterval(refreshRemote,30000)}catch(e){console.error(e);setStatus('Error de inicialización','No se pudo iniciar la conexión con Supabase.')}}
 const themeToggle=document.getElementById('themeToggle');
-const brandLogo=document.querySelector('.brand-logo');if(brandLogo)brandLogo.src='baroid-logo-dark.svg';function applyTheme(theme){document.documentElement.setAttribute('data-theme',theme);themeToggle.textContent=theme==='dark'?'☀️ Modo claro':'🌙 Modo oscuro';}
+const brandLogo=document.querySelector('.brand-logo');if(brandLogo)brandLogo.src='baroid-logo-dark-v2.svg';function applyTheme(theme){document.documentElement.setAttribute('data-theme',theme);themeToggle.textContent=theme==='dark'?'☀️ Modo claro':'🌙 Modo oscuro';}
 let savedTheme='light';try{savedTheme=localStorage.getItem('mudPlantTheme')||'light'}catch(e){}
 applyTheme(savedTheme);
 themeToggle.addEventListener('click',()=>{const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem('mudPlantTheme',next)}catch(e){}});
