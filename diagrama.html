@@ -74,7 +74,7 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const capacities={1:54,2:54,3:54,4:54,5:54,6:54,7:54,8:54,12:66,13:66,14:66,15:66,16:45,17:45,18:45,19:45,20:45,21:45,22:45,23:45,24:45,25:45,26:45,27:45,28:45,29:45,30:45,31:45,32:45,33:45,34:45,35:45,36:65,37:65,38:65,39:65,40:65,41:65,42:65};
 const nominal={...Object.fromEntries(Array.from({length:8},(_,i)=>[i+1,60])),...Object.fromEntries([12,13,14,15].map(i=>[i,80])),...Object.fromEntries(Array.from({length:20},(_,i)=>[i+16,53])),...Object.fromEntries(Array.from({length:7},(_,i)=>[i+36,75])),9:80,10:80,11:80};
 const specialNames={9:'DIÉSEL',10:'AGUA',11:'DIÉSEL'};
-function normalizeFluid(type){return String(type||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toUpperCase().replace(/\\s+/g,' ').replace(/-/g,' ')}
+function normalizeFluid(type){return String(type||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ').replace(/-/g,' ')}
 const fluidPalette={
 'OBM DESPACHO':'#8b5a2b','BASE':'#a27bf1','DIESEL':'#ffdf35','SALMUERA':'#f39a38','AGUA':'#69b95e','OBM EQUIPOS':'#c49a6c','LIVIANO':'#e1efd5','BASE CONCENTRADO':'#c6a0ff','BASE CON TRON':'#c69ac8','KILL MUD':'#55565a','DIESEL CONTAMINADO':'#c6a34a','TRON':'#b7c94a','FONDO PILETA':'#ffffff'
 };
