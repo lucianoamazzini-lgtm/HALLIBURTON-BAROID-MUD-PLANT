@@ -362,22 +362,21 @@ html[data-theme="dark"] #themeToggle{background:#f0f0f0;color:#202020;border-col
 @media print { #capacityPanel{display:none!important} }
 @media(max-width:1000px){.summary-grid{grid-template-columns:1fr}}
 
-/* LOGO EN MODO OSCURO: mostrar el sello rojo sin el fondo blanco exterior */
+/* Logo circular limpio para el encabezado oscuro */
 html[data-theme="dark"] header .brand{
   background:transparent!important;
   border-left-color:#ed1c24!important;
   padding:7px 18px 7px 7px!important;
 }
 html[data-theme="dark"] header .brand-logo{
-  display:block!important;
   width:180px!important;
   height:180px!important;
-  object-fit:cover!important;
+  object-fit:contain!important;
   border:0!important;
   border-radius:0!important;
   background:transparent!important;
   box-shadow:none!important;
-  clip-path:circle(35% at 50% 50%)!important;
+  clip-path:none!important;
 }
 
 </style>
@@ -626,7 +625,7 @@ $('reportBtn').addEventListener('click',exportReportExcel);$('saveBtn').addEvent
 [0,1,2].forEach(i=>$('silo'+i).addEventListener('input',()=>{renderTotals();saveLocal();hasUnsavedEdits=true;queueRemoteSave()}));
 async function init(){initTurnSelects();loadLocal();makeTables();renderTotals();if(!window.supabase||!window.supabase.createClient){setStatus('Biblioteca no disponible','No se cargó Supabase. Revisá la conexión a internet y recargá la página.');return}try{supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);await loadRemote();await saveSharedPersonnel();saveLocal();setInterval(refreshRemote,30000)}catch(e){console.error(e);setStatus('Error de inicialización','No se pudo iniciar la conexión con Supabase.')}}
 const themeToggle=document.getElementById('themeToggle');
-function applyTheme(theme){document.documentElement.setAttribute('data-theme',theme);themeToggle.textContent=theme==='dark'?'☀️ Modo claro':'🌙 Modo oscuro';}
+const brandLogo=document.querySelector('.brand-logo');const lightLogoSrc=brandLogo?brandLogo.src:'';function applyTheme(theme){document.documentElement.setAttribute('data-theme',theme);themeToggle.textContent=theme==='dark'?'☀️ Modo claro':'🌙 Modo oscuro';if(brandLogo)brandLogo.src=theme==='dark'?'baroid-logo-dark.svg':lightLogoSrc;}
 let savedTheme='light';try{savedTheme=localStorage.getItem('mudPlantTheme')||'light'}catch(e){}
 applyTheme(savedTheme);
 themeToggle.addEventListener('click',()=>{const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem('mudPlantTheme',next)}catch(e){}});
