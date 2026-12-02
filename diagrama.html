@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagrama de Piletas | Mud Plant</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--red:#d71920;--ink:#20252b;--line:#aeb7c0;--bg:#f2f4f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 "Segoe UI",Arial,sans-serif}
+header{background:#fff;border-bottom:5px solid var(--red);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:25px;color:var(--red)}header p{margin:3px 0 0;color:#59636e}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid #cbd1d7;background:#fff;padding:9px 14px;font-weight:700;cursor:pointer;border-radius:3px}button.primary{background:var(--red);border-color:var(--red);color:#fff}
+main{max-width:1800px;margin:auto;padding:16px}.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.status{background:#fff;border:1px solid #d7dce1;padding:7px 11px;border-radius:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);gap:14px;align-items:start}
+.panel{background:#fff;border:1px solid #d4d9de;box-shadow:0 1px 3px #0000000c}.panel h2{font-size:16px;margin:0;padding:10px 12px;border-left:5px solid var(--red);border-bottom:1px solid #e1e5e8}
+.panel-body{padding:12px}.section-title{font-weight:800;text-align:center;background:#292d32;color:#fff;padding:8px;margin:0 0 9px}.tank-grid{display:grid;grid-template-columns:repeat(10,minmax(55px,1fr));gap:7px}
+.tank{height:142px;border:2px solid #222;border-radius:5px;background:#f8fafb;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;text-align:center;min-width:0}
+.tank-number{position:relative;z-index:2;font-size:16px;font-weight:850;background:#ffffffd9;padding:3px 0}
+.tank-fill{position:absolute;bottom:0;left:0;width:100%;height:0%;transition:height .35s ease;opacity:.95}
+.tank-value{position:relative;z-index:2;margin:auto 0 8px;font-size:16px;font-weight:850;text-shadow:0 1px 2px #fff}
+.tank-meta{position:relative;z-index:2;font-size:9px;background:#ffffffd9;padding:2px}
+.tank.empty .tank-value{color:#424b54}
+.group{margin-bottom:16px}.group-note{text-align:center;color:#68717b;font-size:11px;margin:5px 0 0}
+.middle-groups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.small-group{border:1px solid #d7dce1;padding:8px;background:#fafbfc}.small-group h3{font-size:13px;text-align:center;margin:0 0 8px}
+.small-tanks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.small-tanks .tank{height:115px}
+.bottom-groups{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
+.storage-row{display:grid;grid-template-columns:repeat(8,minmax(52px,1fr));gap:7px}
+.dispatch-row{display:grid;grid-template-columns:repeat(7,minmax(52px,1fr));gap:7px}
+.special-row{display:grid;grid-template-columns:repeat(3,minmax(55px,1fr));gap:7px}
+.silo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px}
+.silo{height:210px;border:3px solid #52606d;border-radius:48px 48px 18px 18px;background:linear-gradient(90deg,#dce3e9,#fff 35%,#dce3e9);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:9px 5px}
+.silo-fill{position:absolute;bottom:0;left:0;width:100%;height:0;background:#e5c17b;opacity:.95;transition:height .35s}
+.silo strong,.silo span{position:relative;z-index:1}.silo strong{background:var(--red);color:white;padding:7px 2px;border-radius:3px;font-size:14px}.silo .tonnes{font-size:20px;font-weight:850;margin:auto 0;text-shadow:0 1px 2px #fff}
+.silo-cap{font-size:11px;color:#505a64}.silo-total{margin:0 12px 12px;padding:10px;background:#f2f4f6;text-align:center;font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:12px;padding:12px;border-top:1px solid #e1e5e8}.legend span{display:flex;align-items:center;gap:5px;font-size:12px}.dot{width:15px;height:15px;border:1px solid #777;display:inline-block}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:#fff;border:1px solid #d4d9de;padding:10px;text-align:center}.metric small{display:block;color:#68717b;font-weight:700;text-transform:uppercase}.metric b{font-size:22px}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.tank-grid{grid-template-columns:repeat(5,minmax(55px,1fr))}}
+@media(max-width:650px){main{padding:8px}.tank-grid{grid-template-columns:repeat(3,minmax(55px,1fr))}.bottom-groups,.middle-groups{grid-template-columns:1fr}.storage-row{grid-template-columns:repeat(4,minmax(52px,1fr))}.dispatch-row{grid-template-columns:repeat(4,minmax(52px,1fr))}.silo{height:165px}.summary{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><h1>Mud Plant — Diagrama de Piletas</h1><p>Distribución de planta · niveles de volumen en tiempo real</p></div><div class="actions"><button onclick="location.href='./index.html'">Volver al control</button><button class="primary" onclick="location.reload()">Actualizar</button></div></header>
+<main>
+<div class="topline"><div class="status" id="status">Conectando con Supabase…</div><div class="status">Última actualización: <b id="updated">—</b></div></div>
+<div class="layout">
+<section class="panel"><h2>Distribución de piletas</h2><div class="panel-body">
+<div class="group"><div class="section-title">BARASWIFT SUPERIOR · PILETAS 26 A 35</div><div class="tank-grid" id="upperRow"></div><div class="section-title" style="margin-top:10px">BARASWIFT INFERIOR · PILETAS 16 A 25</div><div class="tank-grid" id="lowerRow"></div><div class="group-note">Capacidad nominal: 53 m³ · Máximo operativo: 45 m³ por pileta</div></div>
+<div class="middle-groups">
+<div class="small-group"><h3>HASA 15 A 14 · 80 m³ nominales</h3><div class="small-tanks" id="middleA"></div></div>
+<div class="small-group"><h3>HASA 13 A 12 · 80 m³ nominales</h3><div class="small-tanks" id="middleB"></div></div>
+</div>
+<div class="bottom-groups">
+<div class="small-group"><h3>PILETAS DESPACHO · 36 A 42</h3><div class="dispatch-row" id="dispatch"></div><div class="group-note">75 m³ nominales · Máximo operativo: 65 m³</div></div>
+<div class="small-group"><h3>PILETAS DE ALMACENAMIENTO · 1 A 8</h3><div class="storage-row" id="storage"></div><div class="group-note">60 m³ nominales · Máximo operativo: 54 m³</div></div>
+</div>
+<div class="small-group" style="margin-top:12px"><h3>PILETAS DE DIÉSEL Y AGUA · 9, 10 Y 11</h3><div class="special-row" id="special"></div><div class="group-note">No se incluyen en la capacidad operativa de planta</div></div>
+</div>
+<div class="legend"><span><i class="dot" style="background:#35ad36"></i>Denso / OBM</span><span><i class="dot" style="background:#963bd1"></i>Base</span><span><i class="dot" style="background:#f2d12c"></i>Diésel</span><span><i class="dot" style="background:#279be8"></i>Agua</span><span><i class="dot" style="background:#e8edf1"></i>Sin fluido</span></div>
+</section>
+<aside class="panel"><h2>Silos de Barita</h2><div class="silo-grid" id="silos">
+<div class="silo" id="siloCard1"><div class="silo-fill"></div><strong>SILO 1</strong><div class="tonnes" id="siloValue1">0 tn</div><span class="silo-cap">Máximo 120 tn</span></div>
+<div class="silo" id="siloCard2"><div class="silo-fill"></div><strong>SILO 2</strong><div class="tonnes" id="siloValue2">0 tn</div><span class="silo-cap">Máximo 120 tn</span></div>
+<div class="silo" id="siloCard3"><div class="silo-fill"></div><strong>SILO 3</strong><div class="tonnes" id="siloValue3">0 tn</div><span class="silo-cap">Máximo 120 tn</span></div>
+</div><div class="silo-total" id="siloTotal">Total: 0 / 360 tn</div></aside>
+</div>
+<div class="summary"><div class="metric"><small>Capacidad operativa</small><b>2.051 m³</b></div><div class="metric"><small>Volumen utilizado</small><b id="used">0 m³</b></div><div class="metric"><small>Volumen disponible</small><b id="available">2.051 m³</b></div></div>
+</main>
+<script>
+const SUPABASE_URL='https://yvvyjvbagkvragrogmgu.supabase.co';
+const SUPABASE_KEY='sb_publishable_Tqssdb9Js9A3vYZV3xyV2A_V-1OF_vu';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const capacities={1:54,2:54,3:54,4:54,5:54,6:54,7:54,8:54,12:66,13:66,14:66,15:66,16:45,17:45,18:45,19:45,20:45,21:45,22:45,23:45,24:45,25:45,26:45,27:45,28:45,29:45,30:45,31:45,32:45,33:45,34:45,35:45,36:65,37:65,38:65,39:65,40:65,41:65,42:65};
+const nominal={...Object.fromEntries(Array.from({length:8},(_,i)=>[i+1,60])),...Object.fromEntries([12,13,14,15].map(i=>[i,80])),...Object.fromEntries(Array.from({length:20},(_,i)=>[i+16,53])),...Object.fromEntries(Array.from({length:7},(_,i)=>[i+36,75])),9:80,10:80,11:80};
+const specialNames={9:'DIÉSEL',10:'AGUA',11:'DIÉSEL'};
+function colorFor(type){const t=String(type||'').toUpperCase();if(t.includes('BASE'))return '#963bd1';if(t.includes('DIESEL'))return '#f2d12c';if(t==='AGUA')return '#279be8';if(t==='FONDO PILETA'||!t)return '#e8edf1';if(t.includes('SALMUERA'))return '#e88a32';return '#35ad36'}
+function tankCard(t){const max=capacities[t.id]||nominal[t.id]||80,vol=Math.max(0,Number(t.volumen)||0),pct=Math.min(100,vol/max*100),color=colorFor(t.tipo_fluido);return '<div class="tank '+(vol===0?'empty':'')+'" title="'+String(t.tipo_fluido||'Sin fluido').replace(/"/g,'&quot;')+'"><div class="tank-number">'+t.id+'</div><div class="tank-fill" style="height:'+pct+'%;background:'+color+'"></div><div class="tank-value">'+vol.toLocaleString('es-AR')+'<br><small>m³</small></div><div class="tank-meta">'+(capacities[t.id]?'Máx. '+capacities[t.id]+' m³':(specialNames[t.id]||'Pileta'))+'</div></div>'}
+function renderTanks(data){const byId=new Map(data.map(t=>[Number(t.id),t]));const render=(ids,id)=>document.getElementById(id).innerHTML=ids.map(n=>tankCard(byId.get(n)||{id:n,volumen:0,tipo_fluido:'FONDO PILETA'})).join('');render([35,34,33,32,31,30,29,28,27,26],'upperRow');render([25,24,23,22,21,20,19,18,17,16],'lowerRow');render([15,14],'middleA');render([13,12],'middleB');render([42,41,40,39,38,37,36],'dispatch');render([8,7,6,5,4,3,2,1],'storage');render([11,10,9],'special');const used=data.reduce((s,t)=>s+(capacities[Number(t.id)]?Math.max(0,Number(t.volumen)||0):0),0);const total=2051;document.getElementById('used').textContent=used.toLocaleString('es-AR')+' m³';document.getElementById('available').textContent=(total-used).toLocaleString('es-AR')+' m³'}
+function renderSilos(rows){let total=0;for(let i=1;i<=3;i++){const row=rows.find(x=>Number(x.id)===i),v=Math.max(0,Number(row?.toneladas)||0);total+=v;document.getElementById('siloValue'+i).textContent=v.toLocaleString('es-AR',{maximumFractionDigits:1})+' tn';document.querySelector('#siloCard'+i+' .silo-fill').style.height=Math.min(100,v/120*100)+'%'}document.getElementById('siloTotal').textContent='Total: '+total.toLocaleString('es-AR',{maximumFractionDigits:1})+' / 360 tn'}
+async function refresh(){try{const [p,s]=await Promise.all([client.from('piletas').select('id,volumen,tipo_fluido').order('id'),client.from('silos_barita').select('id,toneladas').order('id')]);if(p.error)throw p.error;if(s.error)throw s.error;renderTanks(p.data||[]);renderSilos(s.data||[]);document.getElementById('status').textContent='Conectado · datos compartidos';document.getElementById('updated').textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}catch(e){document.getElementById('status').textContent='Error de conexión: '+e.message}}
+refresh();setInterval(refresh,15000);
+</script>
+</body></html>
