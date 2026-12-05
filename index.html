@@ -244,7 +244,7 @@ button{transition:filter .15s ease}
 .fluid-picker-menu{position:fixed;z-index:99999;overflow-y:auto;background:#fff;border:1px solid #8b949e;border-radius:5px;box-shadow:0 8px 24px rgba(0,0,0,.28);padding:3px}
 .fluid-picker-option{display:block;width:100%;min-height:32px;margin:1px 0;padding:6px 8px;border:0;border-radius:3px;text-align:left;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
 .fluid-picker-option:hover,.fluid-picker-option[aria-selected="true"]{outline:2px solid #202a35;outline-offset:-2px}
-@media print{.fluid-picker{display:none!important}}
+@media print{.fluid-picker{display:block!important}.fluid-picker-trigger{display:block!important;height:auto!important;min-height:11px!important;padding:0 1px!important;border:0!important;border-radius:0!important;font-size:6pt!important;font-weight:600!important;white-space:normal!important;overflow:visible!important}.fluid-picker-trigger:after{display:none!important}}
 /* Colores individuales en las opciones del desplegable de tipo de fluido */
  #tankTables select[data-field="tipo_fluido"] option[value="OBM DESPACHO"]{background:#8b5a2b!important;color:#fff!important}
  #tankTables select[data-field="tipo_fluido"] option[value="BASE"]{background:#a27bf1!important;color:#21123f!important}
