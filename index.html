@@ -642,9 +642,10 @@ const DEFAULT_TURN_LISTS={
  operators:['Braian Inostrosa','Osvaldo Maire','Fabian Villablanca','Oriana Valenzuela','Carlos Tejerina','Azanza Diego','Jose Quijada','Juan M. Rodriguez','Enzo Aracena','Eros Oran','Luciano Mazzini']
 };
 let turnLists=JSON.parse(JSON.stringify(DEFAULT_TURN_LISTS));
+function normalizeOperatorName(value){const name=String(value||'').trim();return name==='Oslvaldo Maire'?'Osvaldo Maire':name}
 function addSelectOption(select,value){const v=String(value||'').trim();if(!v)return;if(!Array.from(select.options).some(o=>o.value===v)){const opt=document.createElement('option');opt.value=v;opt.textContent=v;select.insertBefore(opt,select.querySelector('option[value="__other__"]'))}}
 function populateTurnSelect(select,list){select.innerHTML='';const blank=document.createElement('option');blank.value='';blank.textContent='— Seleccionar —';select.appendChild(blank);list.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o)});const other=document.createElement('option');other.value='__other__';other.textContent='＋ Otro…';select.appendChild(other)}
-function initTurnSelects(){try{const saved=JSON.parse(localStorage.getItem('mudPlantTurnLists')||'{}');for(const k of Object.keys(turnLists)){if(Array.isArray(saved[k]))turnLists[k]=[...new Set([...turnLists[k],...saved[k].map(v=>String(v).trim()).filter(Boolean)])]}}catch(e){}populateTurnSelect($('companyInput'),turnLists.company);populateTurnSelect($('supervisorInput'),turnLists.supervisor);for(let i=1;i<=12;i++)populateTurnSelect($('operator'+i),turnLists.operators)}
+function initTurnSelects(){try{const saved=JSON.parse(localStorage.getItem('mudPlantTurnLists')||'{}');for(const k of Object.keys(turnLists)){if(Array.isArray(saved[k])){const values=saved[k].map(v=>k==='operators'?normalizeOperatorName(v):String(v).trim()).filter(Boolean);turnLists[k]=[...new Set([...turnLists[k],...values])]}}}catch(e){}populateTurnSelect($('companyInput'),turnLists.company);populateTurnSelect($('supervisorInput'),turnLists.supervisor);for(let i=1;i<=12;i++)populateTurnSelect($('operator'+i),turnLists.operators)}
 function persistTurnLists(){try{localStorage.setItem('mudPlantTurnLists',JSON.stringify(turnLists))}catch(e){console.warn('No se pudieron guardar las listas de personal',e)}}
 async function saveSharedPersonnel(){
  if(!supabaseClient||!connected)return;
@@ -660,10 +661,10 @@ async function loadSharedPersonnel(){
  const merge=(base,remote)=>[...new Set([...base,...(Array.isArray(remote)?remote:[]).map(v=>String(v||'').trim()).filter(Boolean)])];
  turnLists.company=merge(turnLists.company,data.company_names);
  turnLists.supervisor=merge(turnLists.supervisor,data.supervisor_names);
- turnLists.operators=merge(turnLists.operators,data.operator_names);
+ turnLists.operators=[...new Set(merge(turnLists.operators,(data.operator_names||[]).map(normalizeOperatorName)))];
  persistTurnLists();
  [['companyInput',turnLists.company],['supervisorInput',turnLists.supervisor]].forEach(([id,list])=>{const el=$(id),selected=id==='companyInput'?data.company_man:data.lmp_supervisor;list.forEach(v=>addSelectOption(el,v));if(selected){addSelectOption(el,selected);el.value=selected}});
- for(let i=1;i<=12;i++){const el=$('operator'+i);turnLists.operators.forEach(v=>addSelectOption(el,v));el.value=''}for(let i=1;i<=12;i++){const el=$('operator'+i);const selected=Array.isArray(data.operators)?String(data.operators[i-1]||'').trim():'';if(selected){addSelectOption(el,selected);el.value=selected}}
+ for(let i=1;i<=12;i++){const el=$('operator'+i);turnLists.operators.forEach(v=>addSelectOption(el,v));el.value=''}for(let i=1;i<=12;i++){const el=$('operator'+i);const selected=Array.isArray(data.operators)?normalizeOperatorName(data.operators[i-1]):'';if(selected){addSelectOption(el,selected);el.value=selected}}
 }
 function handleTurnSelectChange(e){const el=e.target;if(el.value==='__other__'){const entered=prompt('Ingresá el nombre nuevo:');if(entered&&entered.trim()){const value=entered.trim();const key=el.id==='companyInput'?'company':el.id==='supervisorInput'?'supervisor':'operators';if(!turnLists[key].includes(value))turnLists[key].push(value);if(key==='operators'){for(let i=1;i<=12;i++)addSelectOption($('operator'+i),value)}else addSelectOption(el,value);el.value=value;persistTurnLists()}else el.value=''}saveLocal();saveSharedPersonnel()}
 function getTurnData(){return {company:$('companyInput').value.trim(),supervisor:$('supervisorInput').value.trim(),operators:Array.from({length:12},(_,i)=>$('operator'+(i+1)).value.trim())}}
