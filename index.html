@@ -663,7 +663,7 @@ async function loadSharedPersonnel(){
  turnLists.operators=merge(turnLists.operators,data.operator_names);
  persistTurnLists();
  [['companyInput',turnLists.company],['supervisorInput',turnLists.supervisor]].forEach(([id,list])=>{const el=$(id),selected=id==='companyInput'?data.company_man:data.lmp_supervisor;list.forEach(v=>addSelectOption(el,v));if(selected){addSelectOption(el,selected);el.value=selected}});
- for(let i=1;i<=12;i++){const el=$('operator'+i);turnLists.operators.forEach(v=>addSelectOption(el,v));const selected=Array.isArray(data.operators)?data.operators[i-1]:'';if(selected){addSelectOption(el,selected);el.value=selected}}
+ for(let i=1;i<=12;i++){const el=$('operator'+i);turnLists.operators.forEach(v=>addSelectOption(el,v));el.value=''}for(let i=1;i<=12;i++){const el=$('operator'+i);const selected=Array.isArray(data.operators)?String(data.operators[i-1]||'').trim():'';if(selected){addSelectOption(el,selected);el.value=selected}}
 }
 function handleTurnSelectChange(e){const el=e.target;if(el.value==='__other__'){const entered=prompt('Ingresá el nombre nuevo:');if(entered&&entered.trim()){const value=entered.trim();const key=el.id==='companyInput'?'company':el.id==='supervisorInput'?'supervisor':'operators';if(!turnLists[key].includes(value))turnLists[key].push(value);if(key==='operators'){for(let i=1;i<=12;i++)addSelectOption($('operator'+i),value)}else addSelectOption(el,value);el.value=value;persistTurnLists()}else el.value=''}saveLocal();saveSharedPersonnel()}
 function getTurnData(){return {company:$('companyInput').value.trim(),supervisor:$('supervisorInput').value.trim(),operators:Array.from({length:12},(_,i)=>$('operator'+(i+1)).value.trim())}}
