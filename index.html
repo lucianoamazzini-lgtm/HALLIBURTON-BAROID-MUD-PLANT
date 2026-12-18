@@ -727,16 +727,16 @@ async function exportReportExcel(){
    const t=tanks.find(x=>Number(x.id)===id)||{};
    const row=id<=22?10+id:11+(id-23);
    const cols=id<=22?{name:'A',fluid:'B',volume:'C',density:'D',lgs:'E'}:{name:'G',fluid:'H',volume:'J',density:'K',lgs:'L'};
-   setCell(cols.name+row,t.nombre??'');setCell(cols.fluid+row,t.tipo_fluido??'');
+   setCell(cols.name+row,t.nombre??'');const reportFluid=t.tipo_fluido==='OBM DESPACHO'?'INVERMUL ® AISLACIÓN':t.tipo_fluido==='LIVIANO'?'INVERMUL ® INTERMEDIA':t.tipo_fluido;setCell(cols.fluid+row,reportFluid??'');
    setCell(cols.volume+row,t.volumen==null||t.volumen===''?null:Number(t.volumen));
    setCell(cols.density+row,t.densidad==null||t.densidad===''?null:Number(t.densidad));
    setCell(cols.lgs+row,t.lgs==null||t.lgs===''?null:Number(t.lgs));
   }
   const fluidSums={};FLUIDS.forEach(f=>fluidSums[f]=0);
   tanks.forEach(t=>{const f=String(t.tipo_fluido||'').trim().toUpperCase(),v=Math.max(0,Number(t.volumen)||0);if(Object.prototype.hasOwnProperty.call(fluidSums,f))fluidSums[f]+=v});
-  const leftFluids=['OBM EQUIPOS','LIVIANO','SALMUERA','AGUA','OBM DESPACHO','DIESEL CONTAMINADO'];
+  const leftFluids=['OBM EQUIPOS','INVERMUL INTERMEDIA','SALMUERA','AGUA','OBM DESPACHO','DIESEL CONTAMINADO'];
   const rightFluids=['BASE','BASE CONCENTRADO','BASE CON TRON','DIESEL','KILL MUD','TRON'];
-  leftFluids.forEach((f,i)=>{setCell('A'+(34+i),f);setCell('B'+(34+i),fluidSums[f]||0)});
+  leftFluids.forEach((f,i)=>{const label=f==='OBM DESPACHO'?'INVERMUL ® AISLACIÓN':f==='INVERMUL INTERMEDIA'?'INVERMUL ® INTERMEDIA':f;const value=f==='INVERMUL INTERMEDIA'?(fluidSums['INVERMUL INTERMEDIA']||0)+(fluidSums['LIVIANO']||0):(fluidSums[f]||0);setCell('A'+(34+i),label);setCell('B'+(34+i),value)});
   rightFluids.forEach((f,i)=>{setCell('C'+(34+i),f);setCell('D'+(34+i),fluidSums[f]||0)});
   setCell('A40','TOTAL GENERAL');setCell('B40',leftFluids.concat(rightFluids).reduce((a,f)=>a+(fluidSums[f]||0),0));
   setCell('C40',null);setCell('D40',null);
